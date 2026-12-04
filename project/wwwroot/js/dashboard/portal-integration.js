@@ -742,23 +742,142 @@
         loadMaintenanceWorkOrders();
     }
 
-    // 5 new Fleet indicators computed from the real Vehicle table (Fleet Details bulk upload)
+    // Rawahel's two Fleet workbooks (AX fixed-assets register): buses in three rows of six and
+    // service vehicles in two rows of six, each with its status, class/type, model-year and
+    // vehicle-type details. All values arrive computed from the ERP; this only formats them.
+    const fleetModelCharts = {};
+
     function renderFleetIndicators() {
         if (!fleetIndicatorsData) return;
         const d = fleetIndicatorsData;
         const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => formatNumber(Math.round(v ?? 0));
+        const pc = (v, dd = 1) => (Number(v) || 0).toFixed(dd) + '%';
+        const plain = v => v == null ? '--' : String(v);
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No vehicles yet. Upload the AX fleet register in the ERP.' : 'لا توجد مركبات بعد. ارفع سجل الأسطول من AX في نظام ERP.') + '</span>';
 
-        setTextIfExists('val-fleet-total-seating', (d.totalSeatingCapacityActual ?? 0) + (isEn ? ' seats' : ' مقعد'));
+        const asOf = d.asOf ? new Date(d.asOf).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        document.querySelectorAll('.fleet-asof').forEach(el => { el.textContent = asOf ? (isEn ? `(as of ${asOf})` : `(حتى ${asOf})`) : ''; });
 
-        setTextIfExists('val-fleet-avg-age', (d.averageBusAgeActual ?? 0).toFixed(1) + (isEn ? ' yrs' : ' سنة'));
-        updateKpiFlagElementInverse('flag-fleet-avg-age', d.averageBusAgeActual, d.averageBusAgeTarget);
+        const listRows = (items, labelOf, colors) => items.map((it, i) =>
+            `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>${esc(labelOf(it))}</span>
+                <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.count)} <span class="text-slate-400">(${pc(it.sharePercentage)})</span></span>
+            </div>`).join('');
 
-        setTextIfExists('val-fleet-modernization', (d.fleetModernizationRateActual ?? 0).toFixed(1) + '%');
-        updateKpiFlagElement('flag-fleet-modernization', d.fleetModernizationRateActual, d.fleetModernizationRateTarget);
+        const statusNames = isEn ? { 'Assigned': 'Assigned', 'In storage': 'In storage' } : { 'Assigned': 'مسلمة لسائق', 'In storage': 'في التخزين' };
+        const classNames = isEn ? { 'Coach': 'Coach', 'City': 'City', 'Coaster': 'Coaster', 'Other': 'Other' } : { 'Coach': 'سياحية', 'City': 'مدن', 'Coaster': 'كوستر', 'Other': 'أخرى' };
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#94a3b8', '#f59e0b', '#ef4444'];
 
-        setTextIfExists('val-fleet-type-variety', d.busTypeVarietyCountActual ?? 0);
+        const renderCategory = (prefix, k) => {
+            k = k || {};
+            const set = (id, v) => setTextIfExists(`val-${prefix}-${id}`, v);
 
-        setTextIfExists('val-fleet-avg-capacity', (d.averageCapacityPerBusActual ?? 0).toFixed(1) + (isEn ? ' seats/bus' : ' مقعد/حافلة'));
+            // Row 1 (both registers)
+            set('vehicles', num(k.vehicles));
+            set('assigned', num(k.assigned));
+            set('storage', num(k.inStorage));
+            set('utilisation', pc(k.utilisationPercent));
+            set('avg-age', (Number(k.avgAgeYears) || 0).toFixed(2));
+            set('avg-km', num(k.avgKm));
+
+            // Buses rows 2-3
+            set('coaches', num(k.coaches));
+            set('city', num(k.cityBuses));
+            set('coasters', num(k.coasters));
+            set('two-driver', num(k.twoDriverVehicles));
+            set('older-5', num(k.olderThan5Years));
+            set('over-500k', num(k.over500kKm));
+            set('no-km', num(k.noKmReading));
+            set('recent', num(k.recentModels));
+            setTextIfExists(`lbl-${prefix}-recent`, isEn ? `Model ${k.recentModelsFromYear} and newer` : `موديل ${k.recentModelsFromYear} فأحدث`);
+            set('types', num(k.vehicleTypes));
+            set('drivers', num(k.driversAssigned));
+            set('newest', plain(k.newestModelYear));
+            set('oldest', plain(k.oldestModelYear));
+
+            // Service vehicles row 2
+            set('workshops', num(k.mobileWorkshops));
+            set('older-10', num(k.olderThan10Years));
+            set('no-plate', num(k.noLicensePlate));
+            set('oper-card', num(k.withOperatingCard));
+
+            const doughnut = (key, items, labelOf, colors) => {
+                const shown = (items || []).filter(i => i.count > 0);
+                const canvas = document.getElementById(`chart-${prefix}-${key}`);
+                if (canvas && shown.length) {
+                    renderDoughnut(canvas, `chart-${prefix}-${key}`, shown.map(labelOf), shown.map(i => i.count), shown.map((_, i) => colors[i % colors.length]));
+                }
+                const list = document.getElementById(`${prefix}-${key}-list`);
+                if (list) list.innerHTML = shown.length ? listRows(shown, labelOf, colors) : empty;
+            };
+            doughnut('status', k.statusSplit, i => statusNames[i.label] || i.label, ['#10b981', '#94a3b8']);
+            doughnut('class', k.classSplit, i => classNames[i.label] || i.label, palette);
+
+            const years = k.modelYears || [];
+            const modelBody = document.getElementById(`${prefix}-model-rows`);
+            if (modelBody) {
+                modelBody.innerHTML = years.length ? years.map(y =>
+                    `<tr class="border-b border-slate-100">
+                        <td class="py-1 px-2 font-bold text-slate-700">${y.year}</td>
+                        <td class="py-1 px-2 font-black text-slate-900">${num(y.vehicles)}</td>
+                        <td class="py-1 px-2 text-slate-700">${num(y.assigned)}</td>
+                        <td class="py-1 px-2 text-slate-700">${num(y.inStorage)}</td>
+                    </tr>`).join('') : `<tr><td colspan="4" class="py-3">${empty}</td></tr>`;
+            }
+            const modelCanvas = document.getElementById(`chart-${prefix}-models`);
+            if (modelCanvas && window.Chart) {
+                const labels = years.map(y => String(y.year));
+                const assigned = years.map(y => y.assigned);
+                const storage = years.map(y => y.inStorage);
+                const chart = fleetModelCharts[prefix];
+                if (chart) {
+                    chart.data.labels = labels;
+                    chart.data.datasets[0].data = assigned;
+                    chart.data.datasets[1].data = storage;
+                    chart.update();
+                } else {
+                    fleetModelCharts[prefix] = new Chart(modelCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [
+                                { label: isEn ? 'Assigned' : 'مسلمة', data: assigned, backgroundColor: '#10b981', borderRadius: 3 },
+                                { label: isEn ? 'In storage' : 'في التخزين', data: storage, backgroundColor: '#94a3b8', borderRadius: 3 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                            scales: {
+                                x: { stacked: true, ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                                y: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            const types = k.types || [];
+            const typeBody = document.getElementById(`${prefix}-type-rows`);
+            if (typeBody) {
+                typeBody.innerHTML = types.length ? types.map(t =>
+                    `<tr class="border-b border-slate-100">
+                        <td class="py-1.5 px-2 font-bold text-slate-700">${esc(t.type)}</td>
+                        <td class="py-1.5 px-2 font-black text-slate-900">${num(t.vehicles)}</td>
+                        <td class="py-1.5 px-2 text-slate-700">${num(t.assigned)}</td>
+                        <td class="py-1.5 px-2 text-slate-700">${num(t.inStorage)}</td>
+                        <td class="py-1.5 px-2 text-slate-700">${t.avgKm > 0 ? num(t.avgKm) : '—'}</td>
+                    </tr>`).join('') : `<tr><td colspan="5" class="py-3">${empty}</td></tr>`;
+            }
+        };
+
+        renderCategory('fleet-bus', d.buses);
+        renderCategory('fleet-svc', d.serviceVehicles);
     }
 
     // Sales Department: 9 simple indicators computed by NewFeature from the three Sales templates

@@ -275,7 +275,7 @@ const sectorMapping = {
     'dept-ops': ['ops-row-volume', 'ops-row-fuel', 'ops-row-coverage', 'ops-status', 'ops-top-customers', 'ops-top-directions', 'ops-monthly'],
     'dept-commercial': ['customer-retention', 'new-contracts', 'contract-renewal-rate', 'contract-turnaround', 'legal-disputes', 'customer-acquisition-cost', 'contract-value-growth'],
     'dept-sales': ['sales-active-customers', 'sales-new-customers', 'sales-top-segment', 'sales-fleet-buses', 'sales-fleet-seats', 'sales-requested', 'sales-scheduled', 'sales-coverage', 'sales-utilization'],
-    'dept-fleet': ['fleet-total', 'fleet-available', 'fleet-active', 'fleet-maintenance', 'fleet-inactive', 'fleet-util', 'fleet-ready', 'fleet-total-trips', 'fleet-completed-trips', 'fleet-maint-rate', 'fleet-mttr', 'fleet-parts-cost', 'fleet-total-seating', 'fleet-avg-age', 'fleet-modernization', 'fleet-type-variety', 'fleet-avg-capacity'],
+    'dept-fleet': ['fleet-bus-row-1', 'fleet-bus-row-2', 'fleet-bus-row-3', 'fleet-bus-status', 'fleet-bus-class', 'fleet-bus-models', 'fleet-bus-types', 'fleet-svc-row-1', 'fleet-svc-row-2', 'fleet-svc-status', 'fleet-svc-class', 'fleet-svc-models', 'fleet-svc-types'],
     'dept-maintenance': ['dm-total', 'dm-completed', 'dm-mttr', 'dm-waiting-parts', 'dm-in-progress', 'dm-backlog', 'dm-vehicles', 'dm-technicians', 'dm-workorders'],
     'dept-hr': ['hr-row-people', 'hr-row-tenure', 'hr-row-structure', 'hr-nationality', 'hr-groups', 'hr-age', 'hr-departments'],
     'dept-it': ['it-autom', 'it-uptime', 'it-ticket-time', 'it-incidents', 'it-satisfaction', 'it-backup', 'it-projects'],
@@ -865,7 +865,7 @@ function applyKpiFilters(viewName) {
             } else if (viewName === 'dept-fleet') {
                 badge = isEn ? 'Fleet Department' : 'إدارة الأسطول';
                 title = isEn ? 'Fleet Department - Operational Analysis' : 'ادارة الاسطول - التحليل التشغيلي';
-                desc = isEn ? 'Monitoring daily fleet readiness, seat utilization, and periodic maintenance.' : 'متابعة جاهزية أسطول الحافلات اليومية ونسب استغلال المقاعد وجداول الصيانة الدورية.';
+                desc = isEn ? 'Buses and service vehicles from the AX fixed-assets register: assignment, storage, age, kilometres, types and drivers.' : 'الحافلات ومركبات الخدمات من سجل الأصول في AX: التسليم والتخزين والعمر والكيلومترات والأنواع والسائقون.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-maintenance') {

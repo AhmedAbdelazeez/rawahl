@@ -1,68 +1,163 @@
 @model project.Pages.IndexModel
 
-<!-- Fleet Department KPI Cards (10 Clean KPIs) -->
+@* Fleet Department - Rawahel's two "Fleet" KPI workbooks (AX fixed-assets register): buses
+   (eighteen indicators in three rows of six) and service vehicles (twelve in two rows of six),
+   each followed by the detail tables behind its charts: status, class/type split, model years and
+   vehicle types. Every figure is computed by the ERP (/api/vehicles/kpis) the way the workbooks
+   compute it. Labels that carry a year are filled in from the data by portal-integration.js. *@
+@{
+    var sections = new[]
+    {
+        new
+        {
+            Prefix = "fleet-bus", Name = "الحافلات", Icon = "fa-bus",
+            Rows = new[]
+            {
+                new
+                {
+                    Id = "row-1", Title = "المركبات والاستخدام", Icon = "fa-bus",
+                    Tiles = new[]
+                    {
+                        ("vehicles", "المركبات"), ("assigned", "مسلمة لسائق"), ("storage", "في التخزين"),
+                        ("utilisation", "نسبة الاستخدام"), ("avg-age", "متوسط العمر (سنة)"), ("avg-km", "متوسط الكيلومترات")
+                    }
+                },
+                new
+                {
+                    Id = "row-2", Title = "الفئات والعمر والعداد", Icon = "fa-layer-group",
+                    Tiles = new[]
+                    {
+                        ("coaches", "حافلات سياحية"), ("city", "حافلات مدن"), ("coasters", "كوستر"),
+                        ("two-driver", "بسائقين"), ("older-5", "أقدم من 5 سنوات"), ("over-500k", "أكثر من 500 ألف كم")
+                    }
+                },
+                new
+                {
+                    Id = "row-3", Title = "الموديلات والأنواع والسائقون", Icon = "fa-id-card",
+                    Tiles = new[]
+                    {
+                        ("no-km", "بدون قراءة عداد"), ("recent", "الموديلات الحديثة"), ("types", "أنواع المركبات"),
+                        ("drivers", "السائقون المستلمون"), ("newest", "أحدث موديل"), ("oldest", "أقدم موديل")
+                    }
+                }
+            },
+            ClassTitle = "الفئة"
+        },
+        new
+        {
+            Prefix = "fleet-svc", Name = "مركبات الخدمات", Icon = "fa-truck",
+            Rows = new[]
+            {
+                new
+                {
+                    Id = "row-1", Title = "المركبات والاستخدام", Icon = "fa-truck",
+                    Tiles = new[]
+                    {
+                        ("vehicles", "المركبات"), ("assigned", "مسلمة لسائق"), ("storage", "في التخزين"),
+                        ("utilisation", "نسبة الاستخدام"), ("avg-age", "متوسط العمر (سنة)"), ("avg-km", "متوسط الكيلومترات")
+                    }
+                },
+                new
+                {
+                    Id = "row-2", Title = "الورش والعمر والبيانات", Icon = "fa-screwdriver-wrench",
+                    Tiles = new[]
+                    {
+                        ("workshops", "ورش متنقلة"), ("older-10", "أقدم من 10 سنوات"), ("no-plate", "بدون لوحة"),
+                        ("no-km", "بدون قراءة عداد"), ("oper-card", "بطاقة تشغيل"), ("types", "أنواع المركبات")
+                    }
+                }
+            },
+            ClassTitle = "النوع"
+        }
+    };
+}
 
-<!-- 1. Total Fleet Vehicles (إجمالي حافلات الأسطول) -->
-<div id="card-fleet-total" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-total-title">إجمالي حافلات الأسطول</span>
-        <span id="flag-fleet-total" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">معتمد</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-total">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">السعة الإجمالية: <span id="val-fleet-total-capacity">--</span></span>
-    </div>
-</div>
+@foreach (var sec in sections)
+{
+    foreach (var row in sec.Rows)
+    {
+        <div id="card-@sec.Prefix-@row.Id" class="col-span-full">
+            <div class="glass-card p-5 rounded-2xl">
+                <h3 class="text-sm font-black mb-3 text-slate-800">
+                    <i class="fa-solid @row.Icon text-[#b0841a]"></i> @sec.Name: @row.Title
+                    <span class="fleet-asof text-[10px] font-bold text-slate-400 ms-2"></span>
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    @foreach (var (id, label) in row.Tiles)
+                    {
+                        <div class="bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-h-[96px]">
+                            <span id="lbl-@sec.Prefix-@id" class="text-[11px] font-black text-slate-600 leading-tight">@label</span>
+                            <span id="val-@sec.Prefix-@id" class="text-2xl font-black text-slate-900 mt-2">--</span>
+                            <span id="sub-@sec.Prefix-@id" class="text-[10px] font-bold text-slate-400 mt-1"></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
 
-<!-- 2. Ready Vehicles (الحافلات الجاهزة للتشغيل) -->
-<div id="card-fleet-available" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-available-title">الحافلات الجاهزة للتشغيل</span>
-        <span id="flag-fleet-available" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
+    <!-- @sec.Name: status (assigned / in storage) -->
+    <div id="card-@sec.Prefix-status">
+        <div class="glass-card p-5 rounded-2xl h-full">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-circle-half-stroke text-[#b0841a]"></i> @sec.Name: الحالة</h3>
+            <div class="relative h-44"><canvas id="chart-@sec.Prefix-status"></canvas></div>
+            <div id="@sec.Prefix-status-list" class="mt-3 space-y-1.5"></div>
+        </div>
     </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-available">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">الاحتياط الفوري: جاهزة</span>
-    </div>
-</div>
 
-<!-- 3. Active Vehicles (الحافلات النشطة بالخدمة) -->
-<div id="card-fleet-active" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-active-title">الحافلات النشطة بالخدمة</span>
-        <span id="flag-fleet-active" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
+    <!-- @sec.Name: class / type split -->
+    <div id="card-@sec.Prefix-class">
+        <div class="glass-card p-5 rounded-2xl h-full">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-chart-pie text-[#b0841a]"></i> @sec.Name: @sec.ClassTitle</h3>
+            <div class="relative h-44"><canvas id="chart-@sec.Prefix-class"></canvas></div>
+            <div id="@sec.Prefix-class-list" class="mt-3 space-y-1.5"></div>
+        </div>
     </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-active">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">معدل التشغيل المستهدف: 80%</span>
-    </div>
-</div>
 
-<!-- 4. Vehicles in Maintenance (الحافلات قيد الصيانة) -->
-<div id="card-fleet-maintenance" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-maintenance-title">الحافلات قيد الصيانة</span>
-        <span id="flag-fleet-maintenance" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
+    <!-- @sec.Name: model years -->
+    <div id="card-@sec.Prefix-models">
+        <div class="glass-card p-5 rounded-2xl h-full">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-calendar text-[#b0841a]"></i> @sec.Name: سنة الصنع</h3>
+            <div class="relative h-44"><canvas id="chart-@sec.Prefix-models"></canvas></div>
+            <div class="overflow-x-auto mt-3">
+                <table class="w-full text-xs text-start">
+                    <thead>
+                        <tr class="text-slate-500 border-b border-slate-200">
+                            <th class="py-1.5 px-2 text-start">الموديل</th>
+                            <th class="py-1.5 px-2 text-start">المركبات</th>
+                            <th class="py-1.5 px-2 text-start">مسلمة</th>
+                            <th class="py-1.5 px-2 text-start">في التخزين</th>
+                        </tr>
+                    </thead>
+                    <tbody id="@sec.Prefix-model-rows"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-maintenance">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">الحد الأقصى المسموح: 10%</span>
-    </div>
-</div>
 
-<!-- 5. Inactive / Out of Service Vehicles (الحافلات الخارجة عن الخدمة) -->
-<div id="card-fleet-inactive" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-inactive-title">الحافلات الخارجة عن الخدمة</span>
-        <span id="flag-fleet-inactive" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
+    <!-- @sec.Name: vehicle types -->
+    <div id="card-@sec.Prefix-types" class="col-span-full">
+        <div class="glass-card p-5 rounded-2xl">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-list text-[#b0841a]"></i> @sec.Name: أنواع المركبات</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-start">
+                    <thead>
+                        <tr class="text-slate-500 border-b border-slate-200">
+                            <th class="py-2 px-2 text-start">النوع</th>
+                            <th class="py-2 px-2 text-start">المركبات</th>
+                            <th class="py-2 px-2 text-start">مسلمة</th>
+                            <th class="py-2 px-2 text-start">في التخزين</th>
+                            <th class="py-2 px-2 text-start">متوسط كم</th>
+                        </tr>
+                    </thead>
+                    <tbody id="@sec.Prefix-type-rows"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-inactive">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">مستبعدة مؤقتاً</span>
-    </div>
-</div>
+}
 
-<!-- 6. Fleet Utilization Rate (معدل استغلال الأسطول) -->
+@* Kept for the Hajj transport views, which still show these two cards (see sectorMapping in app.js). *@
 <div id="card-fleet-util" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
     <div class="flex justify-between items-start mb-2">
         <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-util-title">معدل استغلال الأسطول</span>
@@ -74,7 +169,6 @@
     </div>
 </div>
 
-<!-- 7. Fleet Availability Rate (نسبة جاهزية الأسطول) -->
 <div id="card-fleet-ready" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
     <div class="flex justify-between items-start mb-2">
         <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-ready-title">نسبة جاهزية الأسطول</span>
@@ -83,122 +177,5 @@
     <div class="my-2 flex flex-col items-center justify-center">
         <span class="text-3xl font-black text-slate-900" id="val-fleet-ready">@Model.FleetReady%</span>
         <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: 90%</span>
-    </div>
-</div>
-
-<!-- 8. Total Registered Trips (إجمالي الرحلات المسجلة) -->
-<div id="card-fleet-total-trips" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-total-trips-title">إجمالي الرحلات المسجلة</span>
-        <span id="flag-fleet-total-trips" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">الرحلات</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-total-trips">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">سجل التشغيل</span>
-    </div>
-</div>
-
-<!-- 9. Completed Trips (الرحلات المكتملة بنجاح) -->
-<div id="card-fleet-completed-trips" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-completed-trips-title">الرحلات المكتملة بنجاح</span>
-        <span id="flag-fleet-completed-trips" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-completed-trips">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">نسبة الإتمام المجدولة</span>
-    </div>
-</div>
-
-<!-- 10. Fleet Breakdown/Maintenance Rate (معدل صيانة الحافلات) -->
-<div id="card-fleet-maint-rate" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-maint-rate-title">معدل صيانة الحافلات</span>
-        <span id="flag-fleet-maint-rate" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-maint-rate">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">الحد الأقصى: 5%</span>
-    </div>
-</div>
-
-<!-- 11. Mean Time To Repair (متوسط وقت الإصلاح) -->
-<div id="card-fleet-mttr" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-mttr-title">متوسط وقت الإصلاح (MTTR)</span>
-        <span id="flag-fleet-mttr" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-mttr">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: 3.0 ساعات</span>
-    </div>
-</div>
-
-<!-- 12. Total Spare Parts Cost (إجمالي تكلفة قطع الغيار) -->
-<div id="card-fleet-parts-cost" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800" data-i18n="card-fleet-parts-cost-title">تكلفة قطع غيار الصيانة</span>
-        <span id="flag-fleet-parts-cost" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-parts-cost">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">المخازن والصيانة</span>
-    </div>
-</div>
-
-<!-- 13. Total Seating Capacity (إجمالي السعة المقعدية) -->
-<div id="card-fleet-total-seating" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">إجمالي السعة المقعدية للأسطول</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">من ملف الأسطول</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-total-seating">--</span>
-    </div>
-</div>
-
-<!-- 14. Average Bus Age (متوسط عمر الحافلة) -->
-<div id="card-fleet-avg-age" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">متوسط عمر الحافلة</span>
-        <span id="flag-fleet-avg-age" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-avg-age">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: 5 سنوات أو أقل</span>
-    </div>
-</div>
-
-<!-- 15. Fleet Modernization Rate (معدل حداثة الأسطول) -->
-<div id="card-fleet-modernization" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">معدل حداثة الأسطول</span>
-        <span id="flag-fleet-modernization" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-modernization">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">حافلات عمرها 5 سنوات فأقل</span>
-    </div>
-</div>
-
-<!-- 16. Bus Type Variety (تنوع أنواع الحافلات) -->
-<div id="card-fleet-type-variety" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">تنوع أنواع الحافلات</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">من ملف الأسطول</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-type-variety">--</span>
-    </div>
-</div>
-
-<!-- 17. Average Capacity per Bus (متوسط سعة الحافلة) -->
-<div id="card-fleet-avg-capacity" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">متوسط سعة الحافلة</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">من ملف الأسطول</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-fleet-avg-capacity">--</span>
     </div>
 </div>
