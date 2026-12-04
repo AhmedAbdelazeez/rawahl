@@ -1113,7 +1113,7 @@
         const o = operationsKpiData;
         if (o && o.totalDispatchOrders > 0) {
             items.push(tickerItem('fa-route', isEn ? 'Operations' : 'العمليات', [
-                `${hi(formatNumber(o.totalDispatchOrders))} ${isEn ? 'dispatch orders' : 'أمر تشغيل'} ${isEn ? 'for' : 'لـ'} ${hi(formatNumber(o.clientsServedCount))} ${isEn ? 'clients' : 'عميل'}`,
+                `${hi(formatNumber(o.totalDispatchOrders))} ${isEn ? 'trips' : 'رحلة'} ${isEn ? 'for' : 'لـ'} ${hi(formatNumber(o.clientsServedCount))} ${isEn ? 'clients' : 'عميل'}`,
                 `${isEn ? 'completion' : 'نسبة الإنجاز'} ${good(pct(o.completionRatePercent))}`,
                 `${hi(formatNumber(o.busesDeployedCount))} ${isEn ? 'buses' : 'حافلة'} ${isEn ? 'and' : 'و'} ${hi(formatNumber(o.driversAssignedCount))} ${isEn ? 'drivers' : 'سائق'}`
             ]));
@@ -1148,11 +1148,11 @@
         }
 
         const h = hrKpiData;
-        if (h && h.totalEmployeesActual > 0) {
+        if (h && h.headcount > 0) {
             items.push(tickerItem('fa-users', isEn ? 'HR' : 'الموارد البشرية', [
-                `${hi(formatNumber(h.totalEmployeesActual))} ${isEn ? 'employees' : 'موظف'}`,
-                `${isEn ? 'Saudization' : 'التوطين'} ${good(pct(h.saudizationRateActual))}`,
-                `${isEn ? 'retention' : 'الاحتفاظ'} ${good(pct(h.retentionRateActual))}`
+                `${hi(formatNumber(h.headcount))} ${isEn ? 'employees' : 'موظف'}`,
+                `${isEn ? 'Saudization' : 'السعودة'} ${good(pct(h.saudizationPercent))}`,
+                `${hi(formatNumber(h.driversCount))} ${isEn ? 'drivers' : 'سائق'}`
             ]));
         }
 
@@ -1854,43 +1854,132 @@
         renderHrKpis();
     }
 
-    // 8 basic indicators off the employee roster uploaded through the ERP's HR template. The
-    // headline card is Employee Retention Rate (نسبة بقاء الموظفين), measured over the cohort that
-    // was already on the payroll twelve months ago; turnover is its complement over that same
-    // cohort, so the two cards always agree. "متوسط المهام لكل موظف" was dropped - it reads from
-    // the task module rather than the roster, so it stayed at zero for every uploaded employee.
+    // The eighteen indicators of Rawahel's "HR: current employees" workbook (AX roster snapshot),
+    // in its three rows of six, plus its detail tables: nationality, employee group, age band and
+    // departments. All values arrive computed from the ERP; this only formats them.
+    let hrDepartmentsChart = null;
+
     function renderHrKpis() {
         if (!hrKpiData) return;
+        const h = hrKpiData;
+        const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => formatNumber(Math.round(v ?? 0));
+        const pc = (v, d = 1) => (Number(v) || 0).toFixed(d) + '%';
+        const yrs = v => (Number(v) || 0).toFixed(1);
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No employees yet. Upload the AX employee roster in the ERP.' : 'لا يوجد موظفون بعد. ارفع كشف الموظفين من AX في نظام ERP.') + '</span>';
 
-        const retentionTarget = hrKpiData.retentionRateTarget || 90;
-        const turnoverTarget = hrKpiData.turnoverRateTarget || 10;
-        const saudizationTarget = hrKpiData.saudizationRateTarget || 35;
-        const salaryTarget = Number(hrKpiData.avgSalaryTarget) || 0;
-        const ratingTarget = hrKpiData.avgRatingTarget || 4;
+        const asOf = h.asOf ? new Date(h.asOf).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        document.querySelectorAll('.hr-asof').forEach(el => {
+            el.textContent = h.hasData && asOf ? (isEn ? `(as of ${asOf})` : `(حتى ${asOf})`) : '';
+        });
 
-        // Bind values
-        setTextIfExists('val-hr-ret', hrKpiData.retentionRateActual + '%');
-        setTextIfExists('val-hr-count', hrKpiData.totalEmployeesActual);
-        setTextIfExists('val-hr-active', hrKpiData.activeEmployeesActual);
-        setTextIfExists('val-hr-leavers', hrKpiData.leaversCountActual);
-        setTextIfExists('val-hr-turnover', hrKpiData.turnoverRateActual + '%');
-        setTextIfExists('val-hr-saudization', hrKpiData.saudizationRateActual + '%');
-        setTextIfExists('val-hr-growth', formatCurrency(hrKpiData.avgSalaryActual));
-        setTextIfExists('val-hr-training', hrKpiData.avgRatingActual);
+        // Row 1 - people and Saudization
+        setTextIfExists('val-hr-headcount', num(h.headcount));
+        setTextIfExists('sub-hr-headcount', h.inactiveCount > 0 ? `${num(h.inactiveCount)} ${isEn ? 'no longer working' : 'خارج الخدمة'}` : '');
+        setTextIfExists('val-hr-saudi', num(h.saudiCount));
+        setTextIfExists('val-hr-saudization', pc(h.saudizationPercent));
+        setTextIfExists('val-hr-drivers', num(h.driversCount));
+        setTextIfExists('val-hr-drivers-share', pc(h.driversSharePercent));
+        setTextIfExists('val-hr-nationalities', num(h.nationalitiesCount));
 
-        // Bind targets
-        setTextIfExists('target-val-hr-ret', retentionTarget + '%');
-        setTextIfExists('target-val-hr-turnover', turnoverTarget + '%');
-        setTextIfExists('target-val-hr-saudization', saudizationTarget + '%');
-        setTextIfExists('target-val-hr-growth', formatCurrency(salaryTarget));
-        setTextIfExists('target-val-hr-training', ratingTarget);
+        // Row 2 - tenure and age
+        setTextIfExists('val-hr-avg-tenure', yrs(h.avgTenureYears));
+        setTextIfExists('val-hr-joined-12m', num(h.joinedLast12Months));
+        setTextIfExists('val-hr-ten-plus', num(h.tenPlusYearsCount));
+        setTextIfExists('val-hr-avg-age', yrs(h.avgAgeYears));
+        setTextIfExists('val-hr-under-30', num(h.under30Count));
+        setTextIfExists('val-hr-50-plus', num(h.age50PlusCount));
 
-        // Update flags
-        updateKpiFlagElement('flag-hr-ret', hrKpiData.retentionRateActual, retentionTarget);
-        updateKpiFlagElementInverse('flag-hr-turnover', hrKpiData.turnoverRateActual, turnoverTarget);
-        updateKpiFlagElement('flag-hr-saudization', hrKpiData.saudizationRateActual, saudizationTarget);
-        updateKpiFlagElement('flag-hr-growth', hrKpiData.avgSalaryActual, salaryTarget);
-        updateKpiFlagElement('flag-hr-training', hrKpiData.avgRatingActual, ratingTarget);
+        // Row 3 - departments, education, payroll and ratings
+        setTextIfExists('val-hr-departments', num(h.departmentsCount));
+        setTextIfExists('val-hr-bachelor', num(h.bachelorOrHigherCount));
+        setTextIfExists('val-hr-payroll', formatCurrency(h.payroll ?? 0));
+        setTextIfExists('sub-hr-payroll', formatNumber(Math.round(Number(h.payroll ?? 0))));
+        setTextIfExists('val-hr-avg-salary', num(h.avgSalary));
+        setTextIfExists('val-hr-rated', num(h.ratedCount));
+        setTextIfExists('val-hr-rating-coverage', pc(h.ratingCoveragePercent));
+
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#14b8a6', '#64748b', '#ec4899', '#0ea5e9'];
+        const listRows = (items, labelOf, colors) => items.map((d, i) =>
+            `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                <span class="text-xs font-bold text-slate-700 truncate">${colors ? `<i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>` : ''}${esc(labelOf(d))}</span>
+                <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(d.count)} <span class="text-slate-400">(${pc(d.sharePercentage)})</span></span>
+            </div>`).join('');
+        const doughnutCard = (canvasId, listId, items, labelOf, colors, extraHtml = '') => {
+            const shown = (items || []).filter(d => d.count > 0);
+            const canvas = document.getElementById(canvasId);
+            if (canvas && shown.length) {
+                renderDoughnut(canvas, canvasId, shown.map(labelOf), shown.map(d => d.count), shown.map((_, i) => colors[i % colors.length]));
+            }
+            const list = document.getElementById(listId);
+            if (list) list.innerHTML = shown.length ? listRows(shown, labelOf, colors) + extraHtml : empty;
+        };
+
+        // Nationality: Saudi / Non-Saudi, then the largest nationalities
+        const natNames = isEn ? { 'Saudi': 'Saudi', 'Non-Saudi': 'Non-Saudi' } : { 'Saudi': 'سعودي', 'Non-Saudi': 'غير سعودي' };
+        const topNat = (h.topNationalities || []).slice(0, 5);
+        const natExtra = topNat.length
+            ? `<div class="text-[10px] font-black text-slate-400 pt-2">${isEn ? 'Largest nationalities' : 'أكبر الجنسيات'}</div>` + listRows(topNat, d => d.label)
+            : '';
+        doughnutCard('chart-hr-nationality', 'hr-nationality-list', h.nationalitySplit, d => natNames[d.label] || d.label, ['#10b981', '#b0841a'], natExtra);
+
+        // Employee group
+        doughnutCard('chart-hr-groups', 'hr-groups-list', h.employeeGroups, d => d.label, palette);
+
+        // Age band
+        const ageNames = isEn
+            ? { 'Under 30': 'Under 30', '30 to 39': '30 to 39', '40 to 49': '40 to 49', '50 and over': '50 and over' }
+            : { 'Under 30': 'أقل من 30', '30 to 39': '30 إلى 39', '40 to 49': '40 إلى 49', '50 and over': '50 فأكثر' };
+        doughnutCard('chart-hr-age', 'hr-age-list', h.ageBands, d => ageNames[d.label] || d.label, ['#3b82f6', '#10b981', '#f59e0b', '#ef4444']);
+
+        // Departments: bar chart and table
+        const depts = h.departments || [];
+        const tbody = document.getElementById('hr-department-rows');
+        if (tbody) {
+            tbody.innerHTML = depts.length ? depts.map(d =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(d.department)}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(d.headcount)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(d.saudiCount)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${pc(d.saudizationPercent)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${formatNumber(Math.round(Number(d.payroll ?? 0)))}</td>
+                </tr>`).join('') : `<tr><td colspan="5" class="py-3">${empty}</td></tr>`;
+        }
+        const deptCanvas = document.getElementById('chart-hr-departments');
+        if (deptCanvas && window.Chart) {
+            const labels = depts.map(d => d.department);
+            const total = depts.map(d => d.headcount);
+            const saudi = depts.map(d => d.saudiCount);
+            if (hrDepartmentsChart) {
+                hrDepartmentsChart.data.labels = labels;
+                hrDepartmentsChart.data.datasets[0].data = total;
+                hrDepartmentsChart.data.datasets[1].data = saudi;
+                hrDepartmentsChart.update();
+            } else {
+                hrDepartmentsChart = new Chart(deptCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: isEn ? 'Headcount' : 'العدد', data: total, backgroundColor: '#b0841a', borderRadius: 4 },
+                            { label: isEn ? 'Saudi' : 'سعودي', data: saudi, backgroundColor: '#10b981', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                        scales: {
+                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
     }
 
     async function refreshItKpis() {
@@ -2297,40 +2386,159 @@
         updateKpiFlagElement('flag-tourism-active-guides', tourismKpiData.activeTourGuidesActual, tourismKpiData.activeTourGuidesTarget);
     }
 
-    // Ten counts, distinct-counts and sums over the ERP's approved dispatch log - no illustrative
-    // targets, and no metric the source sheet can't support.
+    // The eighteen indicators of Rawahel's "Operations: trips" KPI workbook, in its three rows of
+    // six, plus its detail tables (trip status, top customers, trips by month, top 10 routes). All
+    // values arrive computed from the ERP; this only formats them.
+    let opsMonthlyChart = null;
+
     function renderOperationsKpis() {
         if (!operationsKpiData) return;
         const o = operationsKpiData;
         const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => formatNumber(Math.round(v ?? 0));
+        const pc = (v, d = 1) => (Number(v) || 0).toFixed(d) + '%';
+        const fmtDate = d => d ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        const monthName = (d, style = 'short') => new Date(d).toLocaleDateString(locale, { month: style, year: 'numeric' });
 
-        setTextIfExists('val-ops-total-orders', formatNumber(o.totalDispatchOrders ?? 0));
-        setTextIfExists('val-ops-rental-orders', formatNumber(o.rentalOrdersCount ?? 0));
-        setTextIfExists('val-ops-clients-served', formatNumber(o.clientsServedCount ?? 0));
-        setTextIfExists('val-ops-buses-deployed', formatNumber(o.busesDeployedCount ?? 0));
-        setTextIfExists('val-ops-drivers-assigned', formatNumber(o.driversAssignedCount ?? 0));
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No trips yet. Upload the AX Operation Report in the ERP.' : 'لا توجد رحلات بعد. ارفع تقرير التشغيل من AX في نظام ERP.') + '</span>';
 
-        setTextIfExists('val-ops-completion-rate', (o.completionRatePercent ?? 0).toFixed(1) + '%');
-        setTextIfExists('val-ops-completed-orders', formatNumber(o.completedOrdersCount ?? 0));
-        updateKpiFlagElement('flag-ops-completion-rate', o.completionRatePercent, 95);
+        document.querySelectorAll('.ops-period').forEach(el => {
+            el.textContent = o.hasData ? `(${fmtDate(o.periodStart)} - ${fmtDate(o.periodEnd)})` : '';
+        });
 
-        setTextIfExists('val-ops-planned-km', formatNumber(Math.round(o.totalPlannedKm ?? 0)));
-        setTextIfExists('val-ops-actual-km', formatNumber(Math.round(o.totalActualKm ?? 0)));
-        setTextIfExists('val-ops-diesel', formatNumber(Math.round(o.totalDieselLiters ?? 0)));
-        setTextIfExists('val-ops-avg-orders-day', (o.averageOrdersPerDay ?? 0).toFixed(1) + (isEn ? '/day' : ' أمر/يوم'));
+        const y = o.currentYear || new Date().getFullYear();
+        const end = o.periodEnd ? new Date(o.periodEnd) : null;
+        const endMonth = end ? end.toLocaleDateString(locale, { month: 'short' }) : '';
+        const endDay = end ? end.toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '';
 
-        const container = document.getElementById('ops-top-directions');
-        if (container) {
+        // Row 1 - volume and execution
+        setTextIfExists('val-ops-trips', num(o.totalDispatchOrders));
+        setTextIfExists('val-ops-completion-rate', pc(o.completionRatePercent));
+        setTextIfExists('sub-ops-completion-rate', `${num(o.completedOrdersCount)} ${isEn ? 'completed' : 'منفذة'}`);
+        setTextIfExists('val-ops-cancellation-rate', pc(o.cancellationRatePercent));
+        setTextIfExists('sub-ops-cancellation-rate', `${num(o.cancelledCount)} ${isEn ? 'canceled' : 'ملغاة'}`);
+        setTextIfExists('val-ops-started-open', num(o.startedNotClosedCount));
+        setTextIfExists('val-ops-trips-per-day', (o.tripsPerDay ?? 0).toFixed(1));
+        setTextIfExists('lbl-ops-trips-growth', isEn ? `Trips ${y} vs Jan-${endMonth} ${y - 1}` : `رحلات ${y} مقابل يناير-${endMonth} ${y - 1}`);
+        const g = o.tripsGrowthPercent;
+        const gEl = document.getElementById('val-ops-trips-growth');
+        if (gEl) {
+            gEl.textContent = g == null ? '--' : (g > 0 ? '+' : '') + g.toFixed(1) + '%';
+            gEl.classList.toggle('text-rose-600', g != null && g < 0);
+            gEl.classList.toggle('text-emerald-600', g != null && g > 0);
+        }
+        setTextIfExists('sub-ops-trips-growth', `${num(o.tripsCurrentYear)} ${isEn ? 'vs' : 'مقابل'} ${num(o.tripsPreviousYearSamePeriod)}`);
+
+        // Row 2 - yearly trips and diesel
+        setTextIfExists('lbl-ops-trips-prev-year', isEn ? `Trips ${y - 1}` : `رحلات ${y - 1}`);
+        setTextIfExists('val-ops-trips-prev-year', num(o.tripsPreviousYear));
+        setTextIfExists('lbl-ops-trips-cur-year', isEn ? `Trips ${y} to ${endDay}` : `رحلات ${y} حتى ${endDay}`);
+        setTextIfExists('val-ops-trips-cur-year', num(o.tripsCurrentYear));
+        setTextIfExists('val-ops-diesel', num(o.totalDieselLiters));
+        setTextIfExists('val-ops-planned-km', num(o.totalPlannedKm));
+        setTextIfExists('val-ops-diesel-per-100km', (o.dieselPer100PlannedKm ?? 0).toFixed(1));
+        setTextIfExists('val-ops-diesel-per-trip', (o.dieselPerTrip ?? 0).toFixed(1));
+
+        // Row 3 - customers, resources and amount
+        setTextIfExists('val-ops-customers', num(o.clientsServedCount));
+        setTextIfExists('val-ops-buses', num(o.busesDeployedCount));
+        setTextIfExists('val-ops-drivers', num(o.driversAssignedCount));
+        setTextIfExists('val-ops-routes', num(o.routesCount));
+        setTextIfExists('val-ops-two-driver', num(o.twoDriverTripsCount));
+        setTextIfExists('lbl-ops-trip-amount', isEn ? `Trip amount ${y} (SAR)` : `مبلغ الرحلات ${y} (ر.س)`);
+        setTextIfExists('val-ops-trip-amount', formatCurrency(o.tripAmountCurrentYear ?? 0));
+        setTextIfExists('sub-ops-trip-amount', formatNumber(Number(o.tripAmountCurrentYear ?? 0).toFixed(2)));
+
+        // Trip status
+        const statusNames = isEn
+            ? { Completed: 'Completed', Canceled: 'Canceled', Started: 'Started', Other: 'Other' }
+            : { Completed: 'منفذة', Canceled: 'ملغاة', Started: 'بدأت ولم تغلق', Other: 'أخرى' };
+        const statusColors = { Completed: '#10b981', Canceled: '#ef4444', Started: '#f59e0b', Other: '#94a3b8' };
+        const status = (o.statusBreakdown || []).filter(s => s.count > 0);
+        const statusCanvas = document.getElementById('chart-ops-status');
+        if (statusCanvas && status.length) {
+            renderDoughnut(statusCanvas, 'chart-ops-status',
+                status.map(s => statusNames[s.label] || s.label),
+                status.map(s => s.count),
+                status.map(s => statusColors[s.label] || '#64748b'));
+        }
+        const statusList = document.getElementById('ops-status-list');
+        if (statusList) {
+            statusList.innerHTML = status.length ? status.map(s =>
+                `<div class="flex justify-between items-center bg-slate-50 rounded-lg px-3 py-1.5">
+                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${statusColors[s.label] || '#64748b'}"></i>${esc(statusNames[s.label] || s.label)}</span>
+                    <span class="text-xs font-black text-slate-900">${num(s.count)} <span class="text-slate-400">(${pc(s.sharePercentage, 2)})</span></span>
+                </div>`).join('') : empty;
+        }
+
+        const listRows = (items, labelOf) => items.map(d =>
+            `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                <span class="text-xs font-bold text-slate-700 truncate">${esc(labelOf(d))}</span>
+                <span class="text-xs font-black text-[#b0841a] whitespace-nowrap">${num(d.count ?? d.ordersCount)} <span class="text-slate-400">(${pc(d.sharePercentage)})</span></span>
+            </div>`).join('');
+
+        // Top customers by trips (top five, then everyone else)
+        const customers = document.getElementById('ops-top-customers');
+        if (customers) {
+            const items = o.topCustomers || [];
+            customers.innerHTML = o.hasData && items.length
+                ? listRows(items, c => c.label === 'Other' ? (isEn ? 'Other customers' : 'باقي العملاء') : c.label)
+                : empty;
+        }
+
+        // Top 10 routes
+        const routes = document.getElementById('ops-top-directions');
+        if (routes) {
             const items = o.topDirections || [];
-            if (items.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400 font-bold">لا توجد أوامر تشغيل بعد. ارفع نموذج أوامر التشغيل في نظام ERP.</span>';
+            routes.innerHTML = items.length ? listRows(items, d => d.directionName || d.direction) : empty;
+        }
+
+        // Trips by month: chart and table
+        const months = o.monthly || [];
+        const tbody = document.getElementById('ops-monthly-rows');
+        if (tbody) {
+            tbody.innerHTML = months.length ? months.map(m =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(monthName(m.month))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(m.trips)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(m.completed)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(m.dieselLiters)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(m.plannedKm)}</td>
+                </tr>`).join('') : `<tr><td colspan="5" class="py-3">${empty}</td></tr>`;
+        }
+        const monthlyCanvas = document.getElementById('chart-ops-monthly');
+        if (monthlyCanvas && window.Chart) {
+            const labels = months.map(m => monthName(m.month));
+            const trips = months.map(m => m.trips);
+            const done = months.map(m => m.completed);
+            if (opsMonthlyChart) {
+                opsMonthlyChart.data.labels = labels;
+                opsMonthlyChart.data.datasets[0].data = trips;
+                opsMonthlyChart.data.datasets[1].data = done;
+                opsMonthlyChart.update();
             } else {
-                container.innerHTML = items.map(d =>
-                    `<div class="flex justify-between items-center bg-slate-50 rounded-lg px-3 py-2">
-                        <span class="text-xs font-bold text-slate-700">${d.directionName || d.direction}</span>
-                        <span class="text-xs font-black text-[#b0841a]">${formatNumber(d.ordersCount)} (${(d.sharePercentage ?? 0).toFixed(1)}%)</span>
-                    </div>`
-                ).join('');
+                opsMonthlyChart = new Chart(monthlyCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: isEn ? 'Trips' : 'الرحلات', data: trips, backgroundColor: '#b0841a', borderRadius: 4, order: 2 },
+                            { label: isEn ? 'Completed' : 'منفذة', data: done, type: 'line', borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.3, pointRadius: 2, order: 1 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                        scales: {
+                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                        }
+                    }
+                });
             }
         }
     }

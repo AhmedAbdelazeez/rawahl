@@ -1,130 +1,124 @@
 @model project.Pages.IndexModel
 
-<!-- Operations Department KPI Cards
-     10 indicators, every one of them a count, a distinct-count or a sum over the ERP's approved
-     dispatch-log template (Direction / Rent Order / Customer / Bus / DELV. Date / Driver /
-     ActualKM / PlannedKM / Desiel / Completeion). No illustrative targets, and no metric the sheet
-     can't support: on-time performance is absent because the sheet records a planned start and end
-     but never an actual arrival. -->
+@* Operations Department - the eighteen indicators of Rawahel's "Operations: trips" KPI workbook
+   (AX Operation Report), laid out in the workbook's own three rows of six, followed by the detail
+   tables behind its charts: trip status, top customers, trips by month and the top ten routes.
+   Every figure is computed by the ERP (/api/operations/kpis) the way the workbook computes it.
+   Labels that carry a year ("رحلات 2026") are filled in from the data by portal-integration.js. *@
+@{
+    var rows = new[]
+    {
+        new
+        {
+            Id = "ops-row-volume", Title = "حجم الرحلات والتنفيذ", Icon = "fa-route",
+            Tiles = new[]
+            {
+                ("ops-trips", "الرحلات"),
+                ("ops-completion-rate", "نسبة التنفيذ"),
+                ("ops-cancellation-rate", "نسبة الإلغاء"),
+                ("ops-started-open", "بدأت ولم تغلق"),
+                ("ops-trips-per-day", "الرحلات يومياً"),
+                ("ops-trips-growth", "رحلات السنة مقابل السابقة")
+            }
+        },
+        new
+        {
+            Id = "ops-row-fuel", Title = "الرحلات السنوية والديزل", Icon = "fa-gas-pump",
+            Tiles = new[]
+            {
+                ("ops-trips-prev-year", "رحلات السنة السابقة"),
+                ("ops-trips-cur-year", "رحلات السنة الحالية"),
+                ("ops-diesel", "الديزل (لتر)"),
+                ("ops-planned-km", "الكيلومترات المخططة"),
+                ("ops-diesel-per-100km", "ديزل لكل 100 كم"),
+                ("ops-diesel-per-trip", "ديزل لكل رحلة (لتر)")
+            }
+        },
+        new
+        {
+            Id = "ops-row-coverage", Title = "العملاء والموارد والمبالغ", Icon = "fa-users",
+            Tiles = new[]
+            {
+                ("ops-customers", "العملاء"),
+                ("ops-buses", "الحافلات المستخدمة"),
+                ("ops-drivers", "السائقون"),
+                ("ops-routes", "المسارات"),
+                ("ops-two-driver", "رحلات بسائقين"),
+                ("ops-trip-amount", "مبلغ الرحلات (ر.س)")
+            }
+        }
+    };
+}
 
-<!-- 1. إجمالي أوامر التشغيل -->
-<div id="card-ops-total-orders" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">إجمالي أوامر التشغيل</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">سجل التشغيل</span>
+@foreach (var row in rows)
+{
+    <div id="card-@row.Id" class="col-span-full">
+        <div class="glass-card p-5 rounded-2xl">
+            <h3 class="text-sm font-black mb-3 text-slate-800">
+                <i class="fa-solid @row.Icon text-[#b0841a]"></i> @row.Title
+                <span class="ops-period text-[10px] font-bold text-slate-400 ms-2"></span>
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                @foreach (var (id, label) in row.Tiles)
+                {
+                    <div class="bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-h-[96px]">
+                        <span id="lbl-@id" class="text-[11px] font-black text-slate-600 leading-tight">@label</span>
+                        <span id="val-@id" class="text-2xl font-black text-slate-900 mt-2">--</span>
+                        <span id="sub-@id" class="text-[10px] font-bold text-slate-400 mt-1"></span>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-total-orders">--</span>
+}
+
+<!-- Trip status (workbook chart "Trip status") -->
+<div id="card-ops-status">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-circle-half-stroke text-[#b0841a]"></i> حالة الرحلات</h3>
+        <div class="relative h-48"><canvas id="chart-ops-status"></canvas></div>
+        <div id="ops-status-list" class="mt-3 space-y-1.5"></div>
     </div>
 </div>
 
-<!-- 2. عدد أوامر الإيجار -->
-<div id="card-ops-rental-orders" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">عدد أوامر الإيجار</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-rental-orders">--</span>
-    </div>
-</div>
-
-<!-- 3. العملاء المخدومون -->
-<div id="card-ops-clients-served" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">عدد العملاء المخدومين</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-clients-served">--</span>
-    </div>
-</div>
-
-<!-- 4. الحافلات المشغّلة -->
-<div id="card-ops-buses-deployed" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">عدد الحافلات المشغّلة</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-buses-deployed">--</span>
-    </div>
-</div>
-
-<!-- 5. السائقون المكلفون -->
-<div id="card-ops-drivers-assigned" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">عدد السائقين المكلفين</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-drivers-assigned">--</span>
-    </div>
-</div>
-
-<!-- 6. نسبة الإنجاز -->
-<div id="card-ops-completion-rate" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">نسبة إنجاز أوامر التشغيل</span>
-        <span id="flag-ops-completion-rate" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-completion-rate">--</span>
-        <span class="text-[10px] text-slate-500 font-bold mt-1.5">منفذة: <span id="val-ops-completed-orders">--</span></span>
-    </div>
-</div>
-
-<!-- 7. الكيلومترات المخططة -->
-<div id="card-ops-planned-km" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">إجمالي الكيلومترات المخططة</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-planned-km">--</span>
-    </div>
-</div>
-
-<!-- 8. الكيلومترات الفعلية -->
-<div id="card-ops-actual-km" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">إجمالي الكيلومترات الفعلية</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-actual-km">--</span>
-    </div>
-</div>
-
-<!-- 9. إجمالي الديزل -->
-<div id="card-ops-diesel" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">إجمالي الديزل (لتر)</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-diesel">--</span>
-    </div>
-</div>
-
-<!-- 10. متوسط الأوامر اليومية -->
-<div id="card-ops-avg-orders-day" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-    <div class="flex justify-between items-start mb-2">
-        <span class="text-[11px] font-black text-slate-800">متوسط الأوامر اليومية</span>
-        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">سجل التشغيل</span>
-    </div>
-    <div class="my-2 flex flex-col items-center justify-center">
-        <span class="text-3xl font-black text-slate-900" id="val-ops-avg-orders-day">--</span>
-    </div>
-</div>
-
-<!-- Busiest lines. Wrapped in a card- element so showView()'s generic card mover relocates it into
-     #sector-kpis-grid alongside the 10 KPI cards above. -->
-<div id="card-ops-top-directions" class="col-span-full">
-    <div class="glass-card p-5 rounded-2xl">
-        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-route text-[#b0841a]"></i> أكثر الخطوط تشغيلاً</h3>
-        <div id="ops-top-directions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+<!-- Top customers by trips (workbook chart "Top customers by trips") -->
+<div id="card-ops-top-customers">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-building text-[#b0841a]"></i> أكبر العملاء حسب الرحلات</h3>
+        <div id="ops-top-customers" class="space-y-1.5">
             <span class="text-xs text-slate-400 font-bold">جاري التحميل...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Top 10 routes -->
+<div id="card-ops-top-directions">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-route text-[#b0841a]"></i> أعلى 10 مسارات</h3>
+        <div id="ops-top-directions" class="space-y-1.5">
+            <span class="text-xs text-slate-400 font-bold">جاري التحميل...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Trips by month (workbook chart "Trips by month") -->
+<div id="card-ops-monthly" class="col-span-full">
+    <div class="glass-card p-5 rounded-2xl">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-chart-column text-[#b0841a]"></i> الرحلات شهرياً</h3>
+        <div class="relative h-72"><canvas id="chart-ops-monthly"></canvas></div>
+        <div class="overflow-x-auto mt-4">
+            <table class="w-full text-xs text-start">
+                <thead>
+                    <tr class="text-slate-500 border-b border-slate-200">
+                        <th class="py-2 px-2 text-start">الشهر</th>
+                        <th class="py-2 px-2 text-start">الرحلات</th>
+                        <th class="py-2 px-2 text-start">منفذة</th>
+                        <th class="py-2 px-2 text-start">الديزل (لتر)</th>
+                        <th class="py-2 px-2 text-start">كم مخطط</th>
+                    </tr>
+                </thead>
+                <tbody id="ops-monthly-rows"></tbody>
+            </table>
         </div>
     </div>
 </div>

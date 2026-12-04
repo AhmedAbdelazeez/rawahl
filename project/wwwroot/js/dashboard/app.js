@@ -272,12 +272,12 @@ const sectorMapping = {
     'service-leasing': ['rental-fleet-utilization', 'rental-revenue-per-bus', 'rental-contract-satisfaction', 'rental-maintenance-adherence', 'rental-safety-compliance', 'rental-active-contracts'],
 
     'dept-tourism': ['tourism-hotel-occupancy', 'tourism-cancel-rate', 'tourism-guest-rating', 'tourism-tours-completed', 'tourism-revpar', 'tourism-lead-time', 'tourism-active-guides'],
-    'dept-ops': ['ops-total-orders', 'ops-rental-orders', 'ops-clients-served', 'ops-buses-deployed', 'ops-drivers-assigned', 'ops-completion-rate', 'ops-planned-km', 'ops-actual-km', 'ops-diesel', 'ops-avg-orders-day', 'ops-top-directions'],
+    'dept-ops': ['ops-row-volume', 'ops-row-fuel', 'ops-row-coverage', 'ops-status', 'ops-top-customers', 'ops-top-directions', 'ops-monthly'],
     'dept-commercial': ['customer-retention', 'new-contracts', 'contract-renewal-rate', 'contract-turnaround', 'legal-disputes', 'customer-acquisition-cost', 'contract-value-growth'],
     'dept-sales': ['sales-active-customers', 'sales-new-customers', 'sales-top-segment', 'sales-fleet-buses', 'sales-fleet-seats', 'sales-requested', 'sales-scheduled', 'sales-coverage', 'sales-utilization'],
     'dept-fleet': ['fleet-total', 'fleet-available', 'fleet-active', 'fleet-maintenance', 'fleet-inactive', 'fleet-util', 'fleet-ready', 'fleet-total-trips', 'fleet-completed-trips', 'fleet-maint-rate', 'fleet-mttr', 'fleet-parts-cost', 'fleet-total-seating', 'fleet-avg-age', 'fleet-modernization', 'fleet-type-variety', 'fleet-avg-capacity'],
     'dept-maintenance': ['dm-total', 'dm-completed', 'dm-mttr', 'dm-waiting-parts', 'dm-in-progress', 'dm-backlog', 'dm-vehicles', 'dm-technicians', 'dm-workorders'],
-    'dept-hr': ['hr-ret', 'hr-count', 'hr-active', 'hr-leavers', 'hr-turnover', 'hr-saudization', 'hr-growth', 'hr-training'],
+    'dept-hr': ['hr-row-people', 'hr-row-tenure', 'hr-row-structure', 'hr-nationality', 'hr-groups', 'hr-age', 'hr-departments'],
     'dept-it': ['it-autom', 'it-uptime', 'it-ticket-time', 'it-incidents', 'it-satisfaction', 'it-backup', 'it-projects'],
     'dept-procurement': ['proc-cycle', 'proc-savings', 'proc-supplier', 'proc-budget', 'proc-spare-parts', 'proc-inventory', 'proc-contracts'],
     'dept-finance': ['total-revenue', 'cost-of-sales', 'gross-profit', 'total-expenses', 'net-profit', 'net-profit-margin', 'expense-ratio', 'cash-balance', 'receivables', 'payables', 'fin-detail'],
@@ -315,14 +315,6 @@ const cardOriginalGrids = {
     'ops-plan': 'grid-ops',
     'fleet-ready': 'grid-ops',
     'fleet-util': 'grid-ops',
-    'hr-ret': 'grid-support-hr',
-    'hr-count': 'grid-support-hr',
-    'hr-active': 'grid-support-hr',
-    'hr-leavers': 'grid-support-hr',
-    'hr-turnover': 'grid-support-hr',
-    'hr-saudization': 'grid-support-hr',
-    'hr-growth': 'grid-support-hr',
-    'hr-training': 'grid-support-hr',
     'it-autom': 'grid-support-it',
     'it-uptime': 'grid-support-it',
     'it-ticket-time': 'grid-support-it',
@@ -867,7 +859,7 @@ function applyKpiFilters(viewName) {
             } else if (viewName === 'dept-ops') {
                 badge = isEn ? 'Operations Department' : 'إدارة العمليات';
                 title = isEn ? 'Operations Department - Operational Analysis' : 'ادارة العمليات - التحليل التشغيلي';
-                desc = isEn ? 'Monitoring daily bus route scheduling, plan adherence, and operational trips.' : 'الالتزام بالخطة التشغيلية اليومية للحافلات، وتوجيه المسارات، ومتابعة الرحلات التشغيلية.';
+                desc = isEn ? 'Trips from the AX Operation Report: volume and completion, yearly trips and diesel, customers, buses, drivers and routes.' : 'الرحلات من تقرير التشغيل في AX: الحجم ونسبة التنفيذ، الرحلات السنوية والديزل، العملاء والحافلات والسائقون والمسارات.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-fleet') {
@@ -885,7 +877,7 @@ function applyKpiFilters(viewName) {
             } else if (viewName === 'dept-hr') {
                 badge = isEn ? 'Human Resources' : 'الموارد البشرية';
                 title = isEn ? 'Human Resources Department - Operational Analysis' : 'إدارة الموارد البشرية - التحليل التشغيلي';
-                desc = isEn ? 'Monitoring employee relations, recruitment, training hours, succession planning, and saudization.' : 'متابعة شؤون الموظفين، التوظيف، خطط الإحلال والتعاقب الوظيفي، ونسب التوطين بالشركة.';
+                desc = isEn ? 'Current employees from the AX roster: headcount, Saudization, drivers, tenure, age, departments and payroll.' : 'الموظفون الحاليون من كشف AX: العدد والسعودة والسائقون ومدة الخدمة والأعمار والإدارات والرواتب.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-it') {

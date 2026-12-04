@@ -1,102 +1,122 @@
 @model project.Pages.IndexModel
 
-<!-- Human Resources Department - Operational Analysis
-     8 basic indicators, every one of them computable from the employee roster uploaded through the
-     ERP's HR template (اسم الموظف / القسم / المسمى الوظيفي / رقم الجوال / تاريخ التعيين / الجنسية /
-     حالة الموظف / الراتب / التقييم). "متوسط المهام لكل موظف" was dropped: it reads from the task
-     module, not from the roster, so it stayed empty for every employee the sheet creates. -->
+@* Human Resources Department - the eighteen indicators of Rawahel's "HR: current employees" KPI
+   workbook (AX roster snapshot), laid out in the workbook's own three rows of six, followed by the
+   detail tables behind its charts: nationality, employee group, age band and departments.
+   Every figure is computed by the ERP (/api/employees/kpis) the way the workbook computes it,
+   counting only the employees on the payroll (AX status "Working"). *@
+@{
+    var rows = new[]
+    {
+        new
+        {
+            Id = "hr-row-people", Title = "القوى العاملة والسعودة", Icon = "fa-users",
+            Tiles = new[]
+            {
+                ("hr-headcount", "عدد الموظفين"),
+                ("hr-saudi", "الموظفون السعوديون"),
+                ("hr-saudization", "نسبة السعودة"),
+                ("hr-drivers", "السائقون"),
+                ("hr-drivers-share", "نسبة السائقين"),
+                ("hr-nationalities", "الجنسيات")
+            }
+        },
+        new
+        {
+            Id = "hr-row-tenure", Title = "مدة الخدمة والأعمار", Icon = "fa-hourglass-half",
+            Tiles = new[]
+            {
+                ("hr-avg-tenure", "متوسط مدة الخدمة (سنة)"),
+                ("hr-joined-12m", "انضموا آخر 12 شهر"),
+                ("hr-ten-plus", "خدمة 10 سنوات فأكثر"),
+                ("hr-avg-age", "متوسط العمر (سنة)"),
+                ("hr-under-30", "أقل من 30 سنة"),
+                ("hr-50-plus", "50 سنة فأكثر")
+            }
+        },
+        new
+        {
+            Id = "hr-row-structure", Title = "الإدارات والمؤهلات والرواتب", Icon = "fa-sitemap",
+            Tiles = new[]
+            {
+                ("hr-departments", "الإدارات"),
+                ("hr-bachelor", "بكالوريوس فأعلى"),
+                ("hr-payroll", "إجمالي الرواتب (ر.س)"),
+                ("hr-avg-salary", "متوسط الراتب (ر.س)"),
+                ("hr-rated", "تم تقييمهم"),
+                ("hr-rating-coverage", "نسبة التقييم")
+            }
+        }
+    };
+}
 
-<div id="grid-support-hr" class="hidden">
-    <!-- 1. Employee Retention Rate (نسبة بقاء الموظفين) -->
-    <div id="card-hr-ret" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-ret-label">نسبة بقاء الموظفين</span>
-            <span id="flag-hr-ret" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-ret">--%</span>
-            <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: <span id="target-val-hr-ret">90%</span></span>
+@foreach (var row in rows)
+{
+    <div id="card-@row.Id" class="col-span-full">
+        <div class="glass-card p-5 rounded-2xl">
+            <h3 class="text-sm font-black mb-3 text-slate-800">
+                <i class="fa-solid @row.Icon text-[#b0841a]"></i> @row.Title
+                <span class="hr-asof text-[10px] font-bold text-slate-400 ms-2"></span>
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                @foreach (var (id, label) in row.Tiles)
+                {
+                    <div class="bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-h-[96px]">
+                        <span id="lbl-@id" class="text-[11px] font-black text-slate-600 leading-tight">@label</span>
+                        <span id="val-@id" class="text-2xl font-black text-slate-900 mt-2">--</span>
+                        <span id="sub-@id" class="text-[10px] font-bold text-slate-400 mt-1"></span>
+                    </div>
+                }
+            </div>
         </div>
     </div>
+}
 
-    <!-- 2. Total Employees -->
-    <div id="card-hr-count" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-count-label">إجمالي الموظفين</span>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200">كشف الموظفين</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-count">--</span>
-        </div>
+<!-- Nationality (workbook chart "Nationality") -->
+<div id="card-hr-nationality">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-flag text-[#b0841a]"></i> الجنسية</h3>
+        <div class="relative h-44"><canvas id="chart-hr-nationality"></canvas></div>
+        <div id="hr-nationality-list" class="mt-3 space-y-1.5"></div>
     </div>
+</div>
 
-    <!-- 3. Active Employees -->
-    <div id="card-hr-active" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-active-label">الموظفون على رأس العمل</span>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">كشف الموظفين</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-active">--</span>
-        </div>
+<!-- Employee group (workbook chart "Employee group") -->
+<div id="card-hr-groups">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-people-group text-[#b0841a]"></i> مجموعة الموظف</h3>
+        <div class="relative h-44"><canvas id="chart-hr-groups"></canvas></div>
+        <div id="hr-groups-list" class="mt-3 space-y-1.5"></div>
     </div>
+</div>
 
-    <!-- 4. Leavers -->
-    <div id="card-hr-leavers" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-leavers-label">عدد المغادرين</span>
-            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">كشف الموظفين</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-leavers">--</span>
-        </div>
+<!-- Age band (workbook chart "Age band") -->
+<div id="card-hr-age">
+    <div class="glass-card p-5 rounded-2xl h-full">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-cake-candles text-[#b0841a]"></i> الفئة العمرية</h3>
+        <div class="relative h-44"><canvas id="chart-hr-age"></canvas></div>
+        <div id="hr-age-list" class="mt-3 space-y-1.5"></div>
     </div>
+</div>
 
-    <!-- 5. Turnover Rate -->
-    <div id="card-hr-turnover" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-turnover-label">معدل دوران الموظفين</span>
-            <span id="flag-hr-turnover" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-turnover">--%</span>
-            <span class="text-[10px] text-slate-500 font-bold mt-1.5">الحد الأقصى: <span id="target-val-hr-turnover">10%</span></span>
-        </div>
-    </div>
-
-    <!-- 6. Saudization Rate -->
-    <div id="card-hr-saudization" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-saudization-label">نسبة التوطين والسعودة</span>
-            <span id="flag-hr-saudization" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-saudization">--%</span>
-            <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: <span id="target-val-hr-saudization">35%</span></span>
-        </div>
-    </div>
-
-    <!-- 7. Average Salary -->
-    <div id="card-hr-growth" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-growth-label">متوسط رواتب الموظفين</span>
-            <span id="flag-hr-growth" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-growth">--</span>
-            <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: <span id="target-val-hr-growth">9,000 SAR</span></span>
-        </div>
-    </div>
-
-    <!-- 8. Average Employee Rating -->
-    <div id="card-hr-training" class="glass-card p-5 rounded-2xl flex flex-col justify-between h-40">
-        <div class="flex justify-between items-start mb-2">
-            <span class="text-[11px] font-black text-slate-800" data-i18n="val-hr-training-label">متوسط تقييم أداء الموظفين</span>
-            <span id="flag-hr-training" class="text-[9px] font-bold px-2 py-0.5 rounded-full">--</span>
-        </div>
-        <div class="my-2 flex flex-col items-center justify-center">
-            <span class="text-3xl font-black text-slate-900" id="val-hr-training">--</span>
-            <span class="text-[10px] text-slate-500 font-bold mt-1.5">المستهدف: <span id="target-val-hr-training">4.0</span></span>
+<!-- Departments (workbook table "Department" and its bar chart) -->
+<div id="card-hr-departments" class="col-span-full">
+    <div class="glass-card p-5 rounded-2xl">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-building text-[#b0841a]"></i> الإدارات</h3>
+        <div class="relative h-72"><canvas id="chart-hr-departments"></canvas></div>
+        <div class="overflow-x-auto mt-4">
+            <table class="w-full text-xs text-start">
+                <thead>
+                    <tr class="text-slate-500 border-b border-slate-200">
+                        <th class="py-2 px-2 text-start">الإدارة</th>
+                        <th class="py-2 px-2 text-start">العدد</th>
+                        <th class="py-2 px-2 text-start">سعودي</th>
+                        <th class="py-2 px-2 text-start">السعودة</th>
+                        <th class="py-2 px-2 text-start">الرواتب (ر.س)</th>
+                    </tr>
+                </thead>
+                <tbody id="hr-department-rows"></tbody>
+            </table>
         </div>
     </div>
 </div>

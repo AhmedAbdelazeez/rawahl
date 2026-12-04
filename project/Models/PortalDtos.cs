@@ -314,35 +314,57 @@ namespace project.Models
         public string Color { get; set; } = string.Empty;
     }
 
+    // Mirrors NewFeature's HrKpisDto: the eighteen indicators of Rawahel's "HR: current employees"
+    // workbook plus its detail tables.
     public class PortalHrKpisDto
     {
-        public double SaudizationRateActual { get; set; }
-        public double SaudizationRateTarget { get; set; }
+        public bool HasData { get; set; }
+        public DateTime AsOf { get; set; }
 
-        public double RetentionRateActual { get; set; }
-        public double RetentionRateTarget { get; set; }
+        public int Headcount { get; set; }
+        public int SaudiCount { get; set; }
+        public double SaudizationPercent { get; set; }
+        public int DriversCount { get; set; }
+        public double DriversSharePercent { get; set; }
+        public int NationalitiesCount { get; set; }
 
-        public double AvgRatingActual { get; set; }
-        public double AvgRatingTarget { get; set; }
+        public double AvgTenureYears { get; set; }
+        public int JoinedLast12Months { get; set; }
+        public int TenPlusYearsCount { get; set; }
+        public double AvgAgeYears { get; set; }
+        public int Under30Count { get; set; }
+        public int Age50PlusCount { get; set; }
 
-        public double AvgEvaluationActual { get; set; }
-        public double AvgEvaluationTarget { get; set; }
+        public int DepartmentsCount { get; set; }
+        public int BachelorOrHigherCount { get; set; }
+        public decimal Payroll { get; set; }
+        public decimal AvgSalary { get; set; }
+        public int RatedCount { get; set; }
+        public double RatingCoveragePercent { get; set; }
 
-        public int TotalEmployeesActual { get; set; }
-        public int TotalEmployeesTarget { get; set; }
+        public int InactiveCount { get; set; }
 
-        public decimal AvgSalaryActual { get; set; }
-        public decimal AvgSalaryTarget { get; set; }
+        public List<PortalHrCountItemDto> NationalitySplit { get; set; } = new();
+        public List<PortalHrCountItemDto> EmployeeGroups { get; set; } = new();
+        public List<PortalHrCountItemDto> AgeBands { get; set; } = new();
+        public List<PortalHrCountItemDto> TopNationalities { get; set; } = new();
+        public List<PortalHrDepartmentRowDto> Departments { get; set; } = new();
+    }
 
-        public double AvgTasksPerEmployeeActual { get; set; }
-        public double AvgTasksPerEmployeeTarget { get; set; }
+    public class PortalHrCountItemDto
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public double SharePercentage { get; set; }
+    }
 
-        // Employee Retention Rate (نسبة بقاء الموظفين) breakdown - the cohort behind the headline
-        // RetentionRateActual above, so the dashboard can show what the percentage is measured over.
-        public int ActiveEmployeesActual { get; set; }
-        public int LeaversCountActual { get; set; }
-        public double TurnoverRateActual { get; set; }
-        public double TurnoverRateTarget { get; set; }
+    public class PortalHrDepartmentRowDto
+    {
+        public string Department { get; set; } = string.Empty;
+        public int Headcount { get; set; }
+        public int SaudiCount { get; set; }
+        public double SaudizationPercent { get; set; }
+        public decimal Payroll { get; set; }
     }
 
     public class PortalItKpisDto
@@ -535,27 +557,59 @@ namespace project.Models
         public int ActiveTourGuidesTarget { get; set; }
     }
 
-    // Mirrors NewFeature's OperationsKpisDto: six plain counts/rates computed straight from real
-    // Trip records, no illustrative targets and no metric the source dispatch sheets can't support.
-    // Mirrors the ERP's OperationsKpisDto: ten indicators over the approved dispatch log (one
-    // row per bus assigned to a rental order on a day). The drivers-roster headcount and the
-    // route-scheduling success rate were removed along with those two uploads - the department
-    // now works from one template.
+    // Mirrors the ERP's OperationsKpisDto: the eighteen indicators of Rawahel's "Operations: trips"
+    // KPI workbook (AX Operation Report), plus the detail tables behind its three charts.
     public class PortalOperationsKpisDto
     {
+        public bool HasData { get; set; }
+        public DateTime? PeriodStart { get; set; }
+        public DateTime? PeriodEnd { get; set; }
+        public int CurrentYear { get; set; }
+
         public int TotalDispatchOrders { get; set; }
-        public int RentalOrdersCount { get; set; }
+        public int CompletedOrdersCount { get; set; }
+        public double CompletionRatePercent { get; set; }
+        public int CancelledCount { get; set; }
+        public double CancellationRatePercent { get; set; }
+        public int StartedNotClosedCount { get; set; }
+        public double TripsPerDay { get; set; }
+        public double? TripsGrowthPercent { get; set; }
+
+        public int TripsPreviousYear { get; set; }
+        public int TripsPreviousYearSamePeriod { get; set; }
+        public int TripsCurrentYear { get; set; }
+        public double TotalDieselLiters { get; set; }
+        public double TotalPlannedKm { get; set; }
+        public double DieselPer100PlannedKm { get; set; }
+        public double DieselPerTrip { get; set; }
+
         public int ClientsServedCount { get; set; }
         public int BusesDeployedCount { get; set; }
         public int DriversAssignedCount { get; set; }
-        public int CompletedOrdersCount { get; set; }
-        public double CompletionRatePercent { get; set; }
-        public double TotalPlannedKm { get; set; }
-        public double TotalActualKm { get; set; }
-        public double TotalDieselLiters { get; set; }
-        public double AverageOrdersPerDay { get; set; }
+        public int RoutesCount { get; set; }
+        public int TwoDriverTripsCount { get; set; }
+        public decimal TripAmountCurrentYear { get; set; }
 
+        public List<PortalOperationsCountItemDto> StatusBreakdown { get; set; } = new();
+        public List<PortalOperationsCountItemDto> TopCustomers { get; set; } = new();
+        public List<PortalOperationsMonthDto> Monthly { get; set; } = new();
         public List<PortalOperationsDirectionUsageDto> TopDirections { get; set; } = new();
+    }
+
+    public class PortalOperationsCountItemDto
+    {
+        public string Label { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public double SharePercentage { get; set; }
+    }
+
+    public class PortalOperationsMonthDto
+    {
+        public DateTime Month { get; set; }
+        public int Trips { get; set; }
+        public int Completed { get; set; }
+        public double DieselLiters { get; set; }
+        public double PlannedKm { get; set; }
     }
 
     public class PortalOperationsDirectionUsageDto
