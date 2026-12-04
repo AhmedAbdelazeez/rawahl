@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title id="page-title">CMC Platform - لوحة مؤشرات الأداء والقيادة التنفيذية</title>
+    
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FontAwesome 6 CDN -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+
+    <!-- Google Fonts: Tajawal & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-primary: #0a1c3b;          /* CMC Deep Corporate Navy */
+            --brand-primary-dark: #061329;
+            --brand-primary-light: #f0f4f9;
+            --brand-secondary: #1d4ed8;        /* Royal Blue */
+            --brand-accent-yellow: #fab800;   /* CMC Signature Arrow Yellow */
+            --brand-accent-yellow-light: #fffbeb;
+            --brand-surface: #ffffff;
+            --brand-bg: #f8fafc;
+            --brand-text: #0f172a;
+            --brand-radius: 1rem;
+            --brand-card-border: rgba(226, 232, 240, 0.9);
+            --brand-ring: rgba(10, 28, 59, 0.12);
+        }
+
+        body {
+            font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--brand-bg);
+            color: var(--brand-text);
+        }
+
+        html[dir="ltr"] body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .brand-bg-primary { background-color: var(--brand-primary); }
+        .brand-text-primary { color: var(--brand-primary); }
+        .brand-border-primary { border-color: var(--brand-primary); }
+        .brand-bg-light { background-color: var(--brand-primary-light); }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--brand-card-border);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 12px 30px -4px rgba(10, 28, 59, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+            border-color: rgba(250, 184, 0, 0.35);
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--brand-radius);
+            background: #ffffff;
+            border: 1px solid var(--brand-card-border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -3px rgba(10, 28, 59, 0.08);
+            border-color: rgba(250, 184, 0, 0.45);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #0a1c3b 0%, #0a1c3b 72%, #fab800 100%);
+            opacity: 0.95;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Ticker Animation */
+        @keyframes ticker-slide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+        html[dir="ltr"] .ticker-track {
+            animation: ticker-slide-ltr 35s linear infinite;
+        }
+        @keyframes ticker-slide-ltr {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: 200%;
+            animation: ticker-slide 35s linear infinite;
+        }
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+
+        .nav-tab-active {
+            background: linear-gradient(135deg, #0a1c3b, #152d58);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(10, 28, 59, 0.25);
+            border-bottom: 2px solid #fab800;
+        }
+
+        /* Mobile Phone Optimization */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        * { -webkit-tap-highlight-color: transparent; }
+        button, a, input, select { touch-action: manipulation; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white pb-14 text-slate-800">
+
+    <!-- ================= TOP CLIENT SHOWCASE & LIVE CUSTOMIZER BAR ================= -->
+    <section class="bg-slate-900 text-white border-b border-slate-800 text-xs py-2 px-3 sm:px-6 relative z-50">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse me-1"></span>
+                    <span data-i18n="demo-badge">بيئة عرض تجريبية (Client Demo)</span>
+                </span>
+                <span class="text-slate-400 text-[11px] hidden sm:inline" data-i18n="demo-hint">اختر هوية العميل أو خصص الهوية الحية للعرض الفوري:</span>
+            </div>
+
+            <!-- Client Switcher Presets (Horizontally swipeable on mobile phones) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1 shrink-0">
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-bold shrink-0" data-i18n="client-select-lbl">الهوية:</span>
+                
+                <button onclick="setClientPreset('cmc')" id="btn-preset-cmc" class="px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#0a1c3b] text-white border border-[#fab800]/50 transition-all shadow-xs shrink-0 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#fab800]"></span>
+                    <span>CMC (افتراضي)</span>
+                </button>
+                
+                <button onclick="setClientPreset('logistics')" id="btn-preset-logistics" class="px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all shrink-0 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>أسطول اللوجستيات</span>
+                </button>
+
+                <button onclick="setClientPreset('hospitality')" id="btn-preset-hospitality" class="px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all shrink-0 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                    <span>مجموعة الضيافة</span>
+                </button>
+
+                <button onclick="setClientPreset('holding')" id="btn-preset-holding" class="px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all shrink-0 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    <span>القابضة للعمليات</span>
+                </button>
+
+                <button onclick="openCustomizerModal()" class="px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white transition-all shadow-xs shrink-0 flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-yellow-300 text-[10px]"></i>
+                    <span data-i18n="btn-customizer">تخصيص عميل...</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MAIN HEADER NAVBAR ================= -->
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+            
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <div id="brand-logo-container" class="h-10 sm:h-12 flex items-center justify-center shrink-0">
+                    <img id="brand-logo-img" src="images/cmc-logo.png" alt="CMC Business Consultancy & Solutions" class="h-9 sm:h-11 w-auto object-contain filter drop-shadow-xs" />
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 id="brand-name" class="text-sm sm:text-2xl font-black tracking-tight text-slate-900 truncate">
+                            <span>CMC Performance Intelligence</span>
+                        </h1>
+                        <span id="brand-tag" class="text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300/80 uppercase shrink-0 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#fab800]"></span>
+                            <span>Consultancy & Solutions</span>
+                        </span>
+                    </div>
+                    <p id="brand-subtitle" class="text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5 hidden sm:flex items-center gap-1.5 truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#fab800] animate-ping shrink-0"></span>
+                        <span class="truncate" data-i18n="brand-subtitle-text">منصة الإدارة والتحكم التنفيذي ومراقبة مؤشرات الأداء الحية</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Header Controls & Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                
+                <!-- Period Selector -->
+                <div class="relative inline-block text-xs">
+                    <select id="periodSelector" onchange="handlePeriodChange(this.value)" class="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold py-1.5 pe-6 ps-2 sm:py-2 sm:pe-8 sm:ps-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                        <option value="ytd" data-i18n="period-ytd">YTD 2026</option>
+                        <option value="q3" data-i18n="period-q3">Q3 2026</option>
+                        <option value="aug" data-i18n="period-aug">أغسطس (الفعلي)</option>
+                        <option value="jul" data-i18n="period-jul">يوليو 2026</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center px-1.5 text-slate-400">
+                        <i class="fa-solid fa-chevron-down text-[8px] sm:text-[10px]"></i>
+                    </div>
+                </div>
+
+                <!-- Export Reports Button -->
+                <button onclick="openExportModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 p-2 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs hover:border-slate-300 transition-all cursor-pointer" title="تصدير التقرير">
+                    <i class="fa-solid fa-file-export text-blue-600 text-xs sm:text-sm"></i>
+                    <span class="hidden md:inline" data-i18n="btn-export">تصدير التقرير</span>
+                </button>
+
+                <!-- Language Toggle Button -->
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="bg-slate-100 hover:bg-slate-200 text-blue-900 border border-blue-200 p-2 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer" title="تغيير اللغة">
+                    <i class="fa-solid fa-globe text-blue-600 text-xs sm:text-sm"></i>
+                    <span id="langToggleText" class="text-[11px] sm:text-xs">EN</span>
+                </button>
+
+                <!-- User Profile Badge -->
+                <div class="flex items-center gap-2 ps-1 sm:ps-2 border-s border-slate-200">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center font-black text-xs shadow-xs">
+                        <i class="fa-solid fa-user-shield text-[11px] sm:text-xs"></i>
+                    </div>
+                    <div class="hidden lg:block text-start leading-tight">
+                        <div class="text-xs font-black text-slate-800" data-i18n="user-name">د. أحمد عبد العزيز</div>
+                        <div class="text-[10px] text-blue-600 font-bold" data-i18n="user-role">الرئيس التنفيذي للعمليات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs Bar (Touch swipeable on mobile) -->
+        <div class="border-t border-slate-100 bg-slate-50/60 overflow-x-auto no-scrollbar">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-1 py-1.5 text-xs font-bold text-slate-600 whitespace-nowrap">
+                <button onclick="navigateToView('overview')" id="tab-overview" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg flex items-center gap-1.5 transition-all nav-tab-active shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span data-i18n="nav-overview">الرئيسية والتحليل الموحد</span>
+                </button>
+
+                <button onclick="navigateToView('sectors')" id="tab-sectors" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:bg-slate-200/70 hover:text-slate-900 flex items-center gap-1.5 transition-all shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span data-i18n="nav-sectors">القطاعات ومراكز الأعمال</span>
+                </button>
+
+                <button onclick="navigateToView('operations-portal')" id="tab-operations-portal" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:bg-slate-200/70 hover:text-slate-900 flex items-center gap-1.5 transition-all shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span data-i18n="nav-ops-portal">بوابة التشغيل والأسطول</span>
+                </button>
+
+                <button onclick="navigateToView('compliance-portal')" id="tab-compliance-portal" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:bg-slate-200/70 hover:text-slate-900 flex items-center gap-1.5 transition-all shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span data-i18n="nav-comp-portal">الامتثال والحوكمة والمخاطر</span>
+                </button>
+
+                <button onclick="navigateToView('projects-portal')" id="tab-projects-portal" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:bg-slate-200/70 hover:text-slate-900 flex items-center gap-1.5 transition-all shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-route"></i>
+                    <span data-i18n="nav-projects-portal">المشاريع الاستراتيجية</span>
+                </button>
+
+                <button onclick="navigateToView('departments-grid')" id="tab-departments-grid" class="nav-tab px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:bg-slate-200/70 hover:text-slate-900 flex items-center gap-1.5 transition-all shrink-0 text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span data-i18n="nav-departments-grid">كافة الإدارات (12)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT WRAPPER ================= -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+        <!-- ================= VIEW 1: OVERVIEW & UNIFIED PERFORMANCE ================= -->
+        <section id="view-overview" class="view-content space-y-6">
+
+            <!-- Executive Welcome & Quick Metric Banner -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl relative overflow-hidden bg-gradient-to-br from-white via-slate-50 to-blue-50/50">
+                <div class="absolute -end-16 -top-16 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -start-16 -bottom-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0a1c3b] text-white text-xs font-black mb-3 border border-[#fab800]/40 shadow-xs">
+                            <i class="fa-solid fa-arrow-trend-up text-[#fab800]"></i>
+                            <span data-i18n="overview-badge">مصفوفة قياس الأداء المؤسسي الشامل · CMC Solutions</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight flex items-center flex-wrap gap-2">
+                            <span id="hero-company-name">CMC Business Consultancy</span> <span class="w-2 h-2 rounded-full bg-[#fab800]"></span> <span class="text-slate-700" data-i18n="overview-title">الملخص التنفيذي الموحد</span>
+                        </h2>
+                        <p class="text-sm text-slate-600 font-semibold mt-2 max-w-2xl leading-relaxed" data-i18n="overview-desc">
+                            نظام متكامل يربط بيانات الفروع، العمليات اليومية، الأنظمة المالية (ERP)، إدارة الأسطول، والمبيعات لتقديم رؤية استراتيجية فورية لصناع القرار.
+                        </p>
+                    </div>
+
+                    <!-- Quick Executive Stats Summary Badge -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
+                        <div class="bg-white/80 border border-slate-200/80 p-3.5 rounded-2xl text-center shadow-xs">
+                            <span class="text-[10px] text-slate-500 font-bold block" data-i18n="hero-revenue-lbl">إجمالي الإيرادات</span>
+                            <span class="text-xl font-black text-slate-900 mt-1 block">142.5 M</span>
+                            <span class="text-[10px] text-emerald-600 font-black">+8.2% YoY</span>
+                        </div>
+                        <div class="bg-white/90 border border-amber-200/70 p-3.5 rounded-2xl text-center shadow-xs">
+                            <span class="text-[10px] text-slate-500 font-bold block" data-i18n="hero-ebitda-lbl">هامش EBITDA</span>
+                            <span class="text-xl font-black text-slate-900 mt-1 block">34.5%</span>
+                            <span class="text-[10px] text-[#b47800] font-black flex items-center justify-center gap-1"><i class="fa-solid fa-circle-arrow-up text-[#fab800]"></i> أعلى من المستهدف</span>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3.5 rounded-2xl text-center shadow-xs">
+                            <span class="text-[10px] text-slate-500 font-bold block" data-i18n="hero-achievement-lbl">نسبة تحقيق الأهداف</span>
+                            <span class="text-xl font-black text-slate-900 mt-1 block">91.5%</span>
+                            <span class="text-[10px] text-emerald-600 font-black">كفاءة ممتازة</span>
+                        </div>
+                        <div class="bg-white/80 border border-slate-200/80 p-3.5 rounded-2xl text-center shadow-xs">
+                            <span class="text-[10px] text-slate-500 font-bold block" data-i18n="hero-clients-lbl">العملاء النشطون</span>
+                            <span class="text-xl font-black text-slate-900 mt-1 block">1,240</span>
+                            <span class="text-[10px] text-emerald-600 font-black">+145 عميل جديد</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Status Health Filter Bar -->
+            <div class="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0 -mx-1 px-1 shrink-0">
+                    <span class="text-xs font-black text-slate-700 shrink-0" data-i18n="filter-kpi-status-lbl">الحالة:</span>
+                    <button onclick="filterKpiStatus('all')" id="flt-all" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black bg-blue-600 text-white shadow-xs shrink-0">
+                        <span data-i18n="flt-all">الكل (56)</span>
+                    </button>
+                    <button onclick="filterKpiStatus('excellent')" id="flt-excellent" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 shrink-0">
+                        <span data-i18n="flt-excellent">🟢 ممتاز (38)</span>
+                    </button>
+                    <button onclick="filterKpiStatus('good')" id="flt-good" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 shrink-0">
+                        <span data-i18n="flt-good">🟡 جيد (14)</span>
+                    </button>
+                    <button onclick="filterKpiStatus('poor')" id="flt-poor" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 shrink-0">
+                        <span data-i18n="flt-poor">🔴 يحتاج تحسين (4)</span>
+                    </button>
+                </div>
+
+                <!-- Instant Search Field -->
+                <div class="relative w-full md:w-64 text-xs">
+                    <input type="text" id="kpiSearchInput" onkeyup="handleKpiSearch(this.value)" placeholder="ابحث عن مؤشر أو إدارة..." class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 ps-8 pe-3 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <div class="absolute inset-y-0 start-0 flex items-center ps-2.5 text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Executive Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart 1: Revenue & Financial Performance Trajectory -->
+                <div class="glass-panel p-6 rounded-3xl lg:col-span-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-blue-600"></i>
+                                <span data-i18n="chart-financial-trend-title">مسار الإيرادات والربحية الشهرية (2026)</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-1" data-i18n="chart-financial-trend-sub">مقارنة الإيرادات الفعلية مع التكاليف وصافي الربح المحقق (مليون ريال)</p>
+                        </div>
+                        <span class="text-[10px] font-black px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 border border-slate-200">ERP AX Synced</span>
+                    </div>
+                    <div class="h-64 sm:h-72 w-full">
+                        <canvas id="financialTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: KPI Distribution Doughnut -->
+                <div class="glass-panel p-6 rounded-3xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-cyan-600"></i>
+                            <span data-i18n="chart-kpi-dist-title">توزيع صحة المؤشرات</span>
+                        </h3>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">68% ممتاز</span>
+                    </div>
+                    <div class="h-52 w-full flex items-center justify-center my-auto">
+                        <canvas id="kpiDistributionChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center text-xs">
+                        <div class="bg-emerald-50/70 p-2 rounded-xl border border-emerald-100">
+                            <div class="font-black text-emerald-700">38</div>
+                            <div class="text-[10px] text-emerald-800 font-bold">ممتاز</div>
+                        </div>
+                        <div class="bg-amber-50/70 p-2 rounded-xl border border-amber-100">
+                            <div class="font-black text-amber-700">14</div>
+                            <div class="text-[10px] text-amber-800 font-bold">جيد</div>
+                        </div>
+                        <div class="bg-rose-50/70 p-2 rounded-xl border border-rose-100">
+                            <div class="font-black text-rose-700">4</div>
+                            <div class="text-[10px] text-rose-800 font-bold">انتباه</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Strategic Department Benchmark Comparison -->
+            <div class="glass-panel p-6 rounded-3xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-square-poll-horizontal text-indigo-600"></i>
+                            <span data-i18n="chart-dept-benchmark-title">مؤشر كفاءة الإدارات والقطاعات (Benchmark Index)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 font-semibold mt-1" data-i18n="chart-dept-benchmark-sub">معدل تحقيق المستهدفات لكل قطاع تنفيذي مقارنة بنسبة الأساس 100%</p>
+                    </div>
+                    <button onclick="navigateToView('departments-grid')" class="text-xs font-black text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        <span data-i18n="btn-view-all-depts">عرض تفاصيل الإدارات</span>
+                        <i class="fa-solid fa-arrow-left ltr:rotate-180 text-[10px]"></i>
+                    </button>
+                </div>
+                <div class="h-64 sm:h-72 w-full">
+                    <canvas id="departmentsBenchmarkChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Executive Quick Highlights Grid (Latest 8 Core KPIs) -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-amber-500"></i>
+                        <span data-i18n="section-top-kpis-title">أبرز مؤشرات الأداء الحيوية (Executive Highlights)</span>
+                    </h3>
+                    <span class="text-xs text-slate-500 font-bold" data-i18n="section-top-kpis-hint">اضغط على أي مؤشر لعرض تفاصيل التحليل التاريخي والمستهدف</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="overview-kpi-grid">
+                    
+                    <!-- KPI 1: Total Revenue -->
+                    <div onclick="showKpiDrilldown('revenue')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-rev-title">إجمالي الإيرادات الفعلية</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">142.5 <span class="text-xs text-slate-500 font-bold" data-i18n="unit-million-sar">مليون ر.س</span></div>
+                            <div class="text-[11px] text-emerald-600 font-bold mt-1">نمو +8.2% مقارنة بالمستهدف (138 M)</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 103%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: EBITDA Margin -->
+                    <div onclick="showKpiDrilldown('ebitda')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-ebitda-title">هامش EBITDA التشغيلي</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">34.5%</div>
+                            <div class="text-[11px] text-blue-600 font-bold mt-1">المستهدف 35.0% · أداء متوازن عالي الربحية</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-blue-600 h-1.5 rounded-full" style="width: 98.5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Fleet Readiness -->
+                    <div onclick="showKpiDrilldown('fleet')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-fleet-title">جاهزية أسطول الحافلات</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">92.0%</div>
+                            <div class="text-[11px] text-slate-500 font-bold mt-1">1,141 حافلة جاهزة من أصل 1,240 حافلة</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 92%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Operations Plan Adherence -->
+                    <div onclick="showKpiDrilldown('ops-plan')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-ops-title">الالتزام بالخطة التشغيلية</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">92.5%</div>
+                            <div class="text-[11px] text-emerald-600 font-bold mt-1">تجاوز المستهدف المعتمد (90.0%)</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 92.5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5: Customer Retention Rate -->
+                    <div onclick="showKpiDrilldown('retention')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-retention-title">معدل الاحتفاظ بالعملاء</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">88.0%</div>
+                            <div class="text-[11px] text-blue-600 font-bold mt-1">المستهدف 85% · ولاء عملاء العقود</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-blue-600 h-1.5 rounded-full" style="width: 88%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 6: Net Promoter Score (NPS) -->
+                    <div onclick="showKpiDrilldown('nps')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-nps-title">مؤشر رضا العملاء NPS</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🟡 جيد</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">55.0 <span class="text-xs text-slate-500 font-bold">نقطة</span></div>
+                            <div class="text-[11px] text-amber-600 font-bold mt-1">المستهدف 70.0 نقطة · قيد خطة التحسين</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-amber-500 h-1.5 rounded-full" style="width: 78.5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 7: Compliance Closure Rate -->
+                    <div onclick="showKpiDrilldown('compliance')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-comp-title">نسبة إغلاق ملاحظات الامتثال</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">92.8%</div>
+                            <div class="text-[11px] text-slate-500 font-bold mt-1">متوسط زمن المعالجة: 3.2 أيام (المستهدف &lt; 5)</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 92.8%"></div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 8: Saudization Rate -->
+                    <div onclick="showKpiDrilldown('saudization')" class="kpi-card p-5 flex flex-col justify-between h-44">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800" data-i18n="kpi-saudization-title">نسبة التوطين (سعودة)</span>
+                            <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 ممتاز</span>
+                        </div>
+                        <div class="my-2">
+                            <div class="text-3xl font-black text-slate-900">38.5%</div>
+                            <div class="text-[11px] text-emerald-600 font-bold mt-1">نطاق بلاتيني (المستهدف 35.0%)</div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= VIEW 2: SECTORS GRID ================= -->
+        <section id="view-sectors" class="view-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-3xl">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-blue-600"></i>
+                    <span data-i18n="sectors-view-title">قطاعات الأعمال ومراكز الربحية الرئيسية</span>
+                </h2>
+                <p class="text-xs text-slate-600 font-semibold mt-1" data-i18n="sectors-view-sub">
+                    هيكلية القطاعات التشغيلية والاستثمارية التابعة للمجموعة مع تفاصيل مؤشرات كل قطاع.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sector 1: Transportation & Logistics -->
+                <div onclick="navigateToView('operations-portal')" class="glass-panel p-8 rounded-3xl cursor-pointer hover:border-blue-500 transition-all flex flex-col justify-between min-h-[340px] bg-gradient-to-br from-white via-white to-blue-50/40 group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-bus-simple"></i>
+                            </div>
+                            <span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">نشط · 142.5 M</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 group-hover:text-blue-600 transition-colors" data-i18n="sec-trans-title">قطاع النقل والتشغيل اللوجستي</h3>
+                        <p class="text-xs text-slate-600 font-semibold mt-2.5 leading-relaxed" data-i18n="sec-trans-desc">
+                            إدارة أسطول الحافلات والمركبات الثقيلة، عقود النقل التخصصي، الجدولة والتشغيل اليومي، الصيانة وورش الإصلاح المركزي.
+                        </p>
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-fleet">الأسطول</div>
+                            <div class="font-black text-slate-900 mt-0.5">1,240 حافلة</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-util">الاستغلال</div>
+                            <div class="font-black text-emerald-600 mt-0.5">88.5%</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-orders">أوامر التشغيل</div>
+                            <div class="font-black text-blue-600 mt-0.5">8,500+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sector 2: Tourism & Hospitality Services -->
+                <div onclick="navigateToView('departments-grid')" class="glass-panel p-8 rounded-3xl cursor-pointer hover:border-cyan-500 transition-all flex flex-col justify-between min-h-[340px] bg-gradient-to-br from-white via-white to-cyan-50/40 group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-xl shadow-xs group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-hotel"></i>
+                            </div>
+                            <span class="text-xs font-black px-3 py-1 rounded-full bg-blue-100 text-blue-800">نشط · 89.5 M</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 group-hover:text-cyan-600 transition-colors" data-i18n="sec-tour-title">قطاع السياحة والضيافة والخدمات المتكاملة</h3>
+                        <p class="text-xs text-slate-600 font-semibold mt-2.5 leading-relaxed" data-i18n="sec-tour-desc">
+                            باقات الضيافة الفندقية، الربط الآلي لمنظومة التأشيرات، الإعاشة والتموين، والرحلات الإثرائية المتخصصة.
+                        </p>
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-hotels">إشغال الفنادق</div>
+                            <div class="font-black text-slate-900 mt-0.5">85.4%</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-uptime">جاهزية الربط</div>
+                            <div class="font-black text-emerald-600 mt-0.5">99.8%</div>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl">
+                            <div class="text-[10px] text-slate-500 font-bold" data-i18n="sec-stat-guests">رضا النزلاء</div>
+                            <div class="font-black text-blue-600 mt-0.5">92.5%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 3: OPERATIONS & FLEET PORTAL ================= -->
+        <section id="view-operations-portal" class="view-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-3xl flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-truck-fast text-blue-600"></i>
+                        <span data-i18n="ops-portal-title">بوابة العمليات وإدارة أسطول الحافلات</span>
+                    </h2>
+                    <p class="text-xs text-slate-600 font-semibold mt-1" data-i18n="ops-portal-sub">
+                        المؤشرات التشغيلية اللحظية لحركة الأسطول، أوامر التشغيل، استهلاك الوقود، وانضباط السائقين.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500">حالة التشغيل:</span>
+                    <span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>جاهزية قصوى 100%</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Operations Metrics Grid (10 Real KPI Cards) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">إجمالي أوامر التشغيل</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">اليومي</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">8,520</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">أمر عمل منفذ</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">نسبة إنجاز 98.5%</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">الحافلات العاملة</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">نشط</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">1,141</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">من أصل 1,240 حافلة</div>
+                    </div>
+                    <div class="text-[10px] text-blue-600 font-black">معدل تشغيل 92%</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">السائقون المعينون</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">طاقم</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">1,350</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">سائق مؤهل ومدرب</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">انضباط بالزي 97.5%</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">الكيلومترات المقطوعة</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">مسافة</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">2.4 <span class="text-xs text-slate-500">M كم</span></div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">خلال الشهر الجاري</div>
+                    </div>
+                    <div class="text-[10px] text-blue-600 font-black">كفاءة مسار 96.2%</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">استهلاك الوقود (ديزل)</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">كفاءة</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">31.2 <span class="text-xs text-slate-500">L/100km</span></div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">المستهدف &le; 33.0</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">وفر وقود +5.4%</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">تتبع الحافلات الذكي</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">AVL/GPS</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">99.6%</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">تغطية تتبع لحظي</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">اتصال لحظي مستمر</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">زمن الاستجابة للأعطال</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">طوارئ</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">25 <span class="text-xs text-slate-500">دقيقة</span></div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">المستهدف &le; 30 دقيقة</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">استجابة سريعة ممتازة</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">الحوادث الجسيمة</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">سلامة</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-emerald-600">0</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">سجل نظيف بالكامل</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">أمان تشغيلي تام</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">نظافة الأسطول وتعقيمه</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">جودة</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">99.2%</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">التزام بجدول الغسيل</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">فحص يومي معتمد</div>
+                </div>
+
+                <div class="kpi-card p-4 flex flex-col justify-between h-36">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[11px] font-black text-slate-800">معدل غياب السائقين</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">انضباط</span>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-black text-slate-900">2.4%</div>
+                        <div class="text-[10px] text-slate-500 font-bold mt-1">المسموح &le; 5.0%</div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-black">التزام بشري متميز</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= VIEW 4: COMPLIANCE & GOVERNANCE PORTAL ================= -->
+        <section id="view-compliance-portal" class="view-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-3xl flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-indigo-600"></i>
+                        <span data-i18n="comp-portal-title">بوابة الامتثال والرقابة والحوكمة المؤسسية</span>
+                    </h2>
+                    <p class="text-xs text-slate-600 font-semibold mt-1" data-i18n="comp-portal-sub">
+                        متابعة الالتزام التنظيمي، إدارة المخالفات الميدانية، التدقيق الداخلي، وإجراءات السلامة والصحة المهنية.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500">المؤشر العام للامتثال:</span>
+                    <span class="text-xs font-black px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        94.5% (نطاق التميز)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Compliance KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="kpi-card p-5 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-slate-800">إجمالي الملاحظات المسجلة</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">هذا الشهر</span>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900">14</div>
+                    <div class="text-[10px] text-slate-500 font-bold">12 مغلقة · 2 قيد المتابعة</div>
+                </div>
+
+                <div class="kpi-card p-5 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-slate-800">نسبة إغلاق المخالفات</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">🟢 ممتاز</span>
+                    </div>
+                    <div class="text-3xl font-black text-emerald-600">92.8%</div>
+                    <div class="text-[10px] text-slate-500 font-bold">المستهدف &ge; 90.0%</div>
+                </div>
+
+                <div class="kpi-card p-5 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-slate-800">متوسط زمن المعالجة</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">🟢 سريع</span>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900">3.2 <span class="text-xs font-bold text-slate-500">أيام</span></div>
+                    <div class="text-[10px] text-slate-500 font-bold">المستهدف &le; 5.0 أيام</div>
+                </div>
+
+                <div class="kpi-card p-5 flex flex-col justify-between h-40">
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs font-black text-slate-800">الالتزام بالعقود والاتفاقيات</span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">🟢 ممتاز</span>
+                    </div>
+                    <div class="text-3xl font-black text-slate-900">97.5%</div>
+                    <div class="text-[10px] text-slate-500 font-bold">0 نزاعات قانونية نشطة</div>
+                </div>
+            </div>
+
+            <!-- Compliance Trends and Historical Table -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-panel p-6 rounded-3xl">
+                    <h3 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-blue-600"></i>
+                        <span>اتجاه الامتثال والالتزام الشهري (%)</span>
+                    </h3>
+                    <div class="h-60 w-full">
+                        <canvas id="complianceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-3xl overflow-hidden">
+                    <h3 class="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i>
+                        <span>سجل التدقيق الداخلي وتقييم الإدارات</span>
+                    </h3>
+                    <div class="overflow-x-auto text-xs">
+                        <table class="w-full text-start">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 font-bold">
+                                    <th class="py-2.5 px-3">الإدارة المعنية</th>
+                                    <th class="py-2.5 px-3">مجال الفحص</th>
+                                    <th class="py-2.5 px-3">نسبة الامتثال</th>
+                                    <th class="py-2.5 px-3">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-slate-900">إدارة العمليات</td>
+                                    <td class="py-2.5 px-3">جدولة الرحلات وتراخيص السائقين</td>
+                                    <td class="py-2.5 px-3 text-emerald-600 font-bold">96.5%</td>
+                                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">معتمد</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-slate-900">إدارة الصيانة</td>
+                                    <td class="py-2.5 px-3">الفحص الدوري ومعايير السلامة</td>
+                                    <td class="py-2.5 px-3 text-emerald-600 font-bold">94.0%</td>
+                                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">معتمد</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-slate-900">الإدارة المالية</td>
+                                    <td class="py-2.5 px-3">مطابقة أرصدة الشجرة والذمم</td>
+                                    <td class="py-2.5 px-3 text-emerald-600 font-bold">98.2%</td>
+                                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">معتمد</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-3 font-bold text-slate-900">الموارد البشرية</td>
+                                    <td class="py-2.5 px-3">عقود العمل ونسب التوطين</td>
+                                    <td class="py-2.5 px-3 text-emerald-600 font-bold">95.0%</td>
+                                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">معتمد</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 5: PROJECTS PORTAL ================= -->
+        <section id="view-projects-portal" class="view-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-3xl">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-route text-blue-600"></i>
+                    <span data-i18n="projects-portal-title">بوابة المشاريع الاستراتيجية والتشغيلية الكبرى</span>
+                </h2>
+                <p class="text-xs text-slate-600 font-semibold mt-1" data-i18n="projects-portal-sub">
+                    متابعة مؤشرات إنجاز المشاريع الحيوية المباشرة والمشاريع الترددية والجولات الخاصة.
+                </p>
+            </div>
+
+            <!-- Project 1: Shuttle Operations -->
+            <div class="glass-panel p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-arrows-split-up-and-left"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-slate-900">مشروع النقل الترددي السريع (Express Shuttle)</h3>
+                            <p class="text-xs text-slate-500 font-semibold">نقل الحشود بين المحطات الرئيسية والمسارات المحورية</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">قيد التشغيل بنجاح</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">المستفيدون المنقولون</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">250,000</div>
+                        <div class="text-[10px] text-emerald-600 font-bold">+12% عن الخطة</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">إجمالي الرحلات الترددية</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">8,500</div>
+                        <div class="text-[10px] text-blue-600 font-bold">رحلة مجدولة ومنفذة</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">الالتزام بالجدول الزمني</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">96.5%</div>
+                        <div class="text-[10px] text-emerald-600 font-bold">دقة انطلاق عالية</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">رضا الركاب المستفيدين</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">92.0%</div>
+                        <div class="text-[10px] text-emerald-600 font-bold">مؤشر سعادة معتمد</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 2: City Tour Project -->
+            <div class="glass-panel p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black text-slate-900">مشروع الجولات السياحية والثقافية (City Tour)</h3>
+                            <p class="text-xs text-slate-500 font-semibold">برامج الزيارات الميدانية والإثرائية لكبار الضيوف والوفود</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black px-3 py-1 rounded-full bg-cyan-100 text-cyan-800">معدل إشغال 78%</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">إجمالي الزوار</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">45,000</div>
+                        <div class="text-[10px] text-cyan-600 font-bold">زائر مستفيد</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">الجولات المنفذة</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">1,200</div>
+                        <div class="text-[10px] text-slate-500 font-bold">جولة إرشادية</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">إيرادات الجولات</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">3.6 M</div>
+                        <div class="text-[10px] text-emerald-600 font-bold">ريال سعودي</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-center">
+                        <div class="text-xs text-slate-500 font-bold">رضا الزوار</div>
+                        <div class="text-2xl font-black text-slate-900 mt-1">94.0%</div>
+                        <div class="text-[10px] text-emerald-600 font-bold">35 مرشد نشط</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 6: DEPARTMENTS GRID (12 DEPARTMENTS) ================= -->
+        <section id="view-departments-grid" class="view-content hidden space-y-6">
+            <div class="glass-panel p-6 rounded-3xl">
+                <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-blue-600"></i>
+                    <span data-i18n="depts-grid-title">منظومة الإدارات التخصصية بالشركة</span>
+                </h2>
+                <p class="text-xs text-slate-600 font-semibold mt-1" data-i18n="depts-grid-sub">
+                    اختر الإدارة لاستعراض تفاصيل مؤشراتها العشرة، القيم الفعلية، المستهدفات المقارنة، والبيانات المرفوعة من نظام ERP.
+                </p>
+            </div>
+
+            <!-- 12 Department Interactive Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                
+                <!-- 1. Finance -->
+                <div onclick="showDepartmentModal('finance')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-wallet text-blue-600 text-base"></i>
+                                <span>الإدارة المالية والمحاسبية</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                الإيرادات، تكلفة المبيعات، الأرباح، أرصدة النقد، والذمم المدينة والدائنة من شجرة الحسابات.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">10 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">FINANCE · ERP</span>
+                    </div>
+                </div>
+
+                <!-- 2. Operations -->
+                <div onclick="showDepartmentModal('operations')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-gears text-blue-600 text-base"></i>
+                                <span>إدارة العمليات والتشغيل</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                أوامر التشغيل، الحافلات النشطة، أطقم السائقين، استهلاك الديزل، وزمن الاستجابة للطوارئ.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">10 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">OPERATIONS</span>
+                    </div>
+                </div>
+
+                <!-- 3. Sales -->
+                <div onclick="showDepartmentModal('sales')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-bag-shopping text-blue-600 text-base"></i>
+                                <span>إدارة المبيعات وتطوير الأعمال</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                العملاء النشطون والجدد، سعة المقاعد، الحافلات المطلوبة مقابل المجدولة ونسب التغطية.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">10 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">SALES · AX</span>
+                    </div>
+                </div>
+
+                <!-- 4. Fleet Management -->
+                <div onclick="showDepartmentModal('fleet')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-bus text-blue-600 text-base"></i>
+                                <span>إدارة الأسطول والمركبات</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                جاهزية الأسطول (92%)، استغلال المقاعد، الفحص الفني، ومتوسط عمر الحافلات ومعدل التحديث.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">8 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">FLEET</span>
+                    </div>
+                </div>
+
+                <!-- 5. Maintenance -->
+                <div onclick="showDepartmentModal('maintenance')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-screwdriver-wrench text-blue-600 text-base"></i>
+                                <span>إدارة الصيانة والورش المركزية</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                أوامر العمل للورش، زمن الإصلاح MTTR، إنتاجية الفنيين، ونسبة الأعمال المتراكمة (Backlog).
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">8 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">MAINTENANCE</span>
+                    </div>
+                </div>
+
+                <!-- 6. Human Resources -->
+                <div onclick="showDepartmentModal('hr')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-users text-blue-600 text-base"></i>
+                                <span>إدارة الموارد البشرية والتدريب</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                نسبة التوطين (38.5%)، استبقاء الكفاءات، معدل الدوران، وساعات تدريب السائقين والموظفين.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">7 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">HR</span>
+                    </div>
+                </div>
+
+                <!-- 7. IT & Digital Transformation -->
+                <div onclick="showDepartmentModal('it')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-laptop-code text-blue-600 text-base"></i>
+                                <span>تقنية المعلومات والتحول الرقمي</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                أتمتة العمليات (78%)، جاهزية الأنظمة والسحابة (99.9%)، أمن المعلومات، ودعم المستخدمين.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">7 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">IT & DIGITAL</span>
+                    </div>
+                </div>
+
+                <!-- 8. Procurement -->
+                <div onclick="showDepartmentModal('procurement')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-truck-ramp-box text-blue-600 text-base"></i>
+                                <span>المشتريات وسلاسل الإمداد</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                دورة أوامر الشراء (5.8 أيام)، وفورات الأسعار (11.2%)، تقييم الموردين وتوفر قطع الغيار.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">7 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">PROCUREMENT</span>
+                    </div>
+                </div>
+
+                <!-- 9. Strategy & Governance -->
+                <div onclick="showDepartmentModal('strategy')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-blue-500 flex flex-col justify-between h-48 group">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-2 text-slate-900 font-black text-sm">
+                                <i class="fa-solid fa-chess text-blue-600 text-base"></i>
+                                <span>الاستراتيجية ومكتب PMO</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-2 leading-relaxed">
+                                تحقيق المبادرات الاستراتيجية، نضج الحوكمة (90%)، إدارة المخاطر، ومتابعة معالم المشاريع.
+                            </p>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                        <span class="font-black text-blue-600">6 مؤشرات أداء</span>
+                        <span class="font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">PMO & STRATEGY</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FIXED BOTTOM TICKER BAR ================= -->
+    <footer class="fixed bottom-0 start-0 end-0 bg-slate-950 text-white py-2.5 px-4 z-50 border-t border-slate-800 text-xs overflow-hidden shadow-2xl">
+        <div class="flex items-center gap-4">
+            <span class="bg-[#0a1c3b] text-white border border-[#fab800]/50 font-black px-2.5 py-1 rounded-md text-[10px] shrink-0 uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#fab800] animate-ping"></span>
+                <span>Live Feed</span>
+            </span>
+
+            <div class="overflow-hidden whitespace-nowrap flex-1">
+                <div class="ticker-track flex items-center gap-8 font-semibold text-slate-300">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-[#fab800]"></i> إجمالي الإيرادات: <b class="text-white">142.5 M ر.س</b> (+8.2% YoY)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-bus text-blue-400"></i> جاهزية أسطول الحافلات: <b class="text-white">92.0%</b> (1,141 حافلة عاملة)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-cyan-400"></i> نسبة إغلاق الملاحظات: <b class="text-white">92.8%</b> (معالجة سريعة)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-[#fab800]"></i> نسبة التوطين المعتمدة: <b class="text-white">38.5%</b> (نطاق بلاتيني)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-virus text-emerald-400"></i> السلامة المهنية: <b class="text-white">0 حوادث جسيمة</b></span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-star text-[#fab800]"></i> رضا العملاء NPS: <b class="text-white">55.0 نقطة</b></span>
+                    
+                    <!-- Duplicate items for smooth continuous loop -->
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-[#fab800]"></i> إجمالي الإيرادات: <b class="text-white">142.5 M ر.س</b> (+8.2% YoY)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-bus text-blue-400"></i> جاهزية أسطول الحافلات: <b class="text-white">92.0%</b> (1,141 حافلة عاملة)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-cyan-400"></i> نسبة إغلاق الملاحظات: <b class="text-white">92.8%</b> (معالجة سريعة)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-[#fab800]"></i> نسبة التوطين المعتمدة: <b class="text-white">38.5%</b> (نطاق بلاتيني)</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL: KPI DRILLDOWN ================= -->
+    <div id="kpiDrilldownModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+            <button onclick="closeKpiDrilldown()" class="absolute top-5 end-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg">
+                    <i id="drilldown-icon" class="fa-solid fa-chart-simple"></i>
+                </div>
+                <div>
+                    <h3 id="drilldown-title" class="text-lg font-black text-slate-900">تفاصيل المؤشر</h3>
+                    <p id="drilldown-sub" class="text-xs text-slate-500 font-semibold">تحليل الأداء الفعلي مقابل المستهدف</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 my-5 text-center text-xs">
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="text-slate-500 font-bold">القيمة الحالية</div>
+                    <div id="drilldown-val" class="text-xl font-black text-slate-900 mt-1">--</div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="text-slate-500 font-bold">المستهدف المعتمد</div>
+                    <div id="drilldown-target" class="text-xl font-black text-blue-600 mt-1">--</div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="text-slate-500 font-bold">التقييم المؤسسي</div>
+                    <div id="drilldown-flag" class="text-sm font-black text-emerald-600 mt-1">🟢 ممتاز</div>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <h4 class="text-xs font-black text-slate-700 mb-2">التسلسل الزمني التاريخي (آخر 6 أشهر):</h4>
+                <div class="h-44 w-full">
+                    <canvas id="drilldownChart"></canvas>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 flex justify-end gap-2 text-xs">
+                <button onclick="closeKpiDrilldown()" class="px-5 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إغلاق</button>
+                <button onclick="simulateAction('تم تحديث بيانات المؤشر من قاعدة البيانات')" class="px-5 py-2.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white">تحديث البيانات الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: DEPARTMENT DRILLDOWN ================= -->
+    <div id="departmentModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeDepartmentModal()" class="absolute top-5 end-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+                    <i id="dept-modal-icon" class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <h3 id="dept-modal-title" class="text-xl font-black text-slate-900">تفاصيل الإدارة</h3>
+                    <p id="dept-modal-sub" class="text-xs text-slate-500 font-semibold mt-0.5">لوحة المؤشرات العشرة المعتمدة والبيانات المحدثة</p>
+                </div>
+            </div>
+
+            <div id="dept-modal-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                <!-- Dynamically filled with department KPI cards -->
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 flex justify-between items-center text-xs">
+                <span class="text-slate-500 font-semibold">مصدر البيانات: نظام ERP AX ومنظومة التشغيل الموحدة</span>
+                <button onclick="closeDepartmentModal()" class="px-6 py-2.5 rounded-xl font-bold bg-blue-600 text-white hover:bg-blue-700">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: EXPORT REPORTS ================= -->
+    <div id="exportModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeExportModal()" class="absolute top-5 end-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 mx-auto flex items-center justify-center text-2xl mb-3 shadow-xs">
+                    <i class="fa-solid fa-file-export"></i>
+                </div>
+                <h3 class="text-lg font-black text-slate-900" data-i18n="export-modal-title">تصدير تقرير الأداء المعتمد</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-1" data-i18n="export-modal-sub">اختر صيغة التقرير المطلوبة للتنزيل الفوري أو الطباعة</p>
+            </div>
+
+            <div class="space-y-3 mb-6">
+                <button onclick="triggerExport('excel')" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition-all flex items-center justify-between text-start group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-excel text-emerald-600 text-2xl group-hover:scale-110 transition-transform"></i>
+                        <div>
+                            <div class="text-xs font-black text-slate-900" data-i18n="export-excel-title">تقرير إكسل التنفيذي (Excel .xlsx)</div>
+                            <div class="text-[10px] text-slate-500 font-semibold" data-i18n="export-excel-sub">يتضمن كافة جداول الإدارات والمؤشرات والنسب المقارنة</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-download text-slate-400 group-hover:text-emerald-600"></i>
+                </button>
+
+                <button onclick="triggerExport('pdf')" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/50 transition-all flex items-center justify-between text-start group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-rose-600 text-2xl group-hover:scale-110 transition-transform"></i>
+                        <div>
+                            <div class="text-xs font-black text-slate-900" data-i18n="export-pdf-title">تقرير PDF للعرض التنفيذي (Executive PDF)</div>
+                            <div class="text-[10px] text-slate-500 font-semibold" data-i18n="export-pdf-sub">جاهز للعرض والطباعة بهوية العميل والرسومات البيانية</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-download text-slate-400 group-hover:text-rose-600"></i>
+                </button>
+            </div>
+
+            <button onclick="closeExportModal()" class="w-full py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs" data-i18n="btn-cancel">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: LIVE CLIENT CUSTOMIZER ================= -->
+    <div id="customizerModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button onclick="closeCustomizerModal()" class="absolute top-5 end-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-slate-900">تخصيص هوية العميل في العرض الحي</h3>
+                    <p class="text-xs text-slate-500 font-semibold">قم بتغيير اسم الشركة والألوان فوراً لإبهار العميل أثناء العرض</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-xs font-bold text-slate-700">
+                <div>
+                    <label class="block mb-1.5">اسم شركة العميل (Client Brand Name):</label>
+                    <input type="text" id="customClientName" value="شركة آفاق المستقبل القابضة" class="w-full p-2.5 border border-slate-200 rounded-xl font-black text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block mb-1.5">وصف المنصة أو الشعار النصي:</label>
+                    <input type="text" id="customClientSubtitle" value="منصة مراقبة الأداء المؤسسي والتشغيل الذكي" class="w-full p-2.5 border border-slate-200 rounded-xl font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block mb-2">اختر لون الهوية الأساسي (Brand Theme):</label>
+                    <div class="grid grid-cols-4 gap-2 text-center text-[10px]">
+                        <button type="button" onclick="selectCustomTheme('#1e40af', '#0ea5e9')" class="p-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-black">
+                            <span class="w-4 h-4 rounded-full bg-blue-700 mx-auto block mb-1"></span>
+                            CMC أزرق ملكي
+                        </button>
+                        <button type="button" onclick="selectCustomTheme('#047857', '#10b981')" class="p-2 rounded-xl border border-slate-200 hover:border-emerald-500 bg-emerald-50/50 text-emerald-900 font-black">
+                            <span class="w-4 h-4 rounded-full bg-emerald-600 mx-auto block mb-1"></span>
+                            أخضر زمردي
+                        </button>
+                        <button type="button" onclick="selectCustomTheme('#4338ca', '#8b5cf6')" class="p-2 rounded-xl border border-slate-200 hover:border-indigo-500 bg-indigo-50/50 text-indigo-900 font-black">
+                            <span class="w-4 h-4 rounded-full bg-indigo-700 mx-auto block mb-1"></span>
+                            بنفسجي نيلي
+                        </button>
+                        <button type="button" onclick="selectCustomTheme('#0f172a', '#06b6d4')" class="p-2 rounded-xl border border-slate-200 hover:border-slate-800 bg-slate-100 text-slate-900 font-black">
+                            <span class="w-4 h-4 rounded-full bg-slate-900 mx-auto block mb-1"></span>
+                            كحلي تقني
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end gap-2 text-xs">
+                <button onclick="closeCustomizerModal()" class="px-4 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
+                <button onclick="applyCustomClient()" class="px-6 py-2.5 rounded-xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white shadow-md">تطبيق الهوية الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION CONTAINER ================= -->
+    <div id="toastContainer" class="fixed top-5 start-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================= JAVASCRIPT LOGIC & LOCALIZATION ================= -->
+    <script>
+        // Client Presets
+        const clientPresets = {
+            'cmc': {
+                name: 'CMC Business Consultancy & Solutions',
+                tag: 'Consultancy & Solutions',
+                subtitle: 'منصة الإدارة والتحكم التنفيذي ومراقبة مؤشرات الأداء الحية',
+                primaryColor: '#0a1c3b',
+                secondaryColor: '#fab800',
+                isLogoImage: true,
+                logoSrc: 'images/cmc-logo.png',
+                tagBg: 'bg-amber-50 text-amber-900 border-amber-300/80',
+                dotColor: '#fab800'
+            },
+            'logistics': {
+                name: 'شركة أسطول اللوجستيات المتقدمة',
+                tag: 'Fleet Solutions',
+                subtitle: 'لوحة قيادة وإدارة الأسطول والشحن والعمليات الميدانية',
+                primaryColor: '#065f46',
+                secondaryColor: '#10b981',
+                logoBg: 'from-emerald-700 to-teal-900',
+                logoIcon: 'fa-truck-fast',
+                tagBg: 'bg-emerald-50 text-emerald-800 border-emerald-300/80',
+                dotColor: '#10b981'
+            },
+            'hospitality': {
+                name: 'مجموعة الأفق العالمية للسياحة والضيافة',
+                tag: 'Hospitality Group',
+                subtitle: 'منظومة إدارة الفنادق والرحلات وبرامج الضيوف المتكاملة',
+                primaryColor: '#3730a3',
+                secondaryColor: '#818cf8',
+                logoBg: 'from-indigo-700 to-purple-900',
+                logoIcon: 'fa-hotel',
+                tagBg: 'bg-indigo-50 text-indigo-800 border-indigo-300/80',
+                dotColor: '#818cf8'
+            },
+            'holding': {
+                name: 'أبيكس للحلول والخدمات التشغيلية',
+                tag: 'Holding Corp',
+                subtitle: 'مركز القيادة الموحد لإدارات ومشاريع المجموعة القابضة',
+                primaryColor: '#1e293b',
+                secondaryColor: '#d97706',
+                logoBg: 'from-slate-800 to-amber-900',
+                logoIcon: 'fa-building-columns',
+                tagBg: 'bg-amber-50 text-amber-800 border-amber-300/80',
+                dotColor: '#d97706'
+            }
+        };
+
+        // Department Details Data Dictionary
+        const departmentDetails = {
+            'finance': {
+                title: 'الإدارة المالية (Finance Department)',
+                subtitle: '10 مؤشرات حية مطابقة لأرصدة شجرة الحسابات (COA) وميزان المراجعة الشهري في ERP AX',
+                icon: 'fa-solid fa-wallet',
+                kpis: [
+                    { title: 'إجمالي الإيرادات', value: '142.5 M', sub: 'من بداية السنة (YTD)', badge: 'أرصدة الحسابات', flag: 'excellent' },
+                    { title: 'تكلفة الإيرادات', value: '88.2 M', sub: 'حسابات 7100', badge: 'تكلفة المبيعات', flag: 'good' },
+                    { title: 'مجمل الربح', value: '54.3 M', sub: 'الهامش: 38.1%', badge: 'إيرادات − تكلفة', flag: 'excellent' },
+                    { title: 'إجمالي المصروفات', value: '30.4 M', sub: 'تشغيلية وإدارية', badge: '72xx', flag: 'good' },
+                    { title: 'صافي الربح', value: '23.9 M', sub: 'هامش صافي: 16.8%', badge: 'الربح النهائي', flag: 'excellent' },
+                    { title: 'هامش صافي الربح', value: '16.8%', sub: 'المستهدف: 15.0%', badge: '🟢 ممتاز', flag: 'excellent' },
+                    { title: 'نسبة المصروفات للإيراد', value: '21.3%', sub: 'الحد الأقصى: 85%', badge: 'كفاءة مصروف', flag: 'excellent' },
+                    { title: 'النقد وما في حكمه', value: '34.8 M', sub: 'في الصناديق والبنوك', badge: 'سيولة نقدية', flag: 'excellent' },
+                    { title: 'الذمم المدينة', value: '18.5 M', sub: 'مستحقة على العملاء', badge: 'ذمم مدينة', flag: 'good' },
+                    { title: 'الذمم الدائنة والمستحقات', value: '12.1 M', sub: 'التزامات على الشركة', badge: 'مستحقات', flag: 'good' }
+                ]
+            },
+            'operations': {
+                title: 'إدارة العمليات والتشغيل (Operations)',
+                subtitle: '10 مؤشرات لمتابعة أوامر التشغيل اليومية، السائقين، والمسافات المقطوعة',
+                icon: 'fa-solid fa-gears',
+                kpis: [
+                    { title: 'إجمالي أوامر التشغيل', value: '8,520', sub: 'منفذة بالكامل', badge: 'اليومي', flag: 'excellent' },
+                    { title: 'أوامر الإيجار المتخصصة', value: '450', sub: 'عقود إيجار حافلات', badge: 'عقود', flag: 'excellent' },
+                    { title: 'العملاء المخدومون', value: '145', sub: 'جهة وشركة', badge: 'عملاء', flag: 'excellent' },
+                    { title: 'الحافلات المشاركة بالتشغيل', value: '1,141', sub: 'من 1,240 حافلة', badge: 'أسطول', flag: 'excellent' },
+                    { title: 'أطقم السائقين المعينين', value: '1,350', sub: 'سائق معتمد', badge: 'سائقون', flag: 'excellent' },
+                    { title: 'نسبة إنجاز الخطة التشغيلية', value: '98.5%', sub: 'المستهدف: 95.0%', badge: 'إنجاز', flag: 'excellent' },
+                    { title: 'الكيلومترات المخططة', value: '2.45 M', sub: 'كم مجدول', badge: 'خطة', flag: 'excellent' },
+                    { title: 'الكيلومترات المقطوعة فعلياً', value: '2.41 M', sub: 'كم فعلي', badge: 'فعلي', flag: 'excellent' },
+                    { title: 'استهلاك الديزل الإجمالي', value: '750,000 L', sub: 'كفاءة ممتازة', badge: 'وقود', flag: 'good' },
+                    { title: 'متوسط الأوامر اليومية', value: '284', sub: 'أمر/يوم', badge: 'متوسط', flag: 'excellent' }
+                ]
+            },
+            'sales': {
+                title: 'إدارة المبيعات والعملاء (Sales)',
+                subtitle: '10 مؤشرات تتبع الطاقة الاستيعابية والتشغيل اليومي للعملاء من واقع ملفات AX',
+                icon: 'fa-solid fa-bag-shopping',
+                kpis: [
+                    { title: 'عدد العملاء النشطين', value: '1,240', sub: 'السنة المالية الحالية', badge: 'قائمة العملاء', flag: 'excellent' },
+                    { title: 'عملاء جدد مكتسبون', value: '145', sub: 'غير متواجدين سابقاً', badge: 'اكتساب', flag: 'excellent' },
+                    { title: 'أكبر فئة عملاء', value: 'شركات النقل والزيارة', sub: 'تمثل 48% من العقود', badge: 'تصنيف', flag: 'good' },
+                    { title: 'إجمالي الحافلات المتاحة للبيع', value: '1,240', sub: 'حافلة في الأسطول', badge: 'طاقة استيعابية', flag: 'excellent' },
+                    { title: 'إجمالي مقاعد الأسطول', value: '59,520', sub: 'مقعد متاح للركاب', badge: 'مقاعد', flag: 'excellent' },
+                    { title: 'الحافلات المطلوبة (آخر يوم)', value: '1,120', sub: 'طلب تشغيل', badge: 'تشغيل يومي', flag: 'excellent' },
+                    { title: 'الحافلات المجدولة فعلياً', value: '1,120', sub: 'تم تلبية كامل الطلب', badge: 'جدولة', flag: 'excellent' },
+                    { title: 'نسبة تغطية الجدولة', value: '100%', sub: 'المجدولة ÷ المطلوبة', badge: '🟢 ممتاز', flag: 'excellent' },
+                    { title: 'نسبة استغلال الأسطول', value: '90.3%', sub: 'المجدولة ÷ إجمالي الأسطول', badge: 'استغلال', flag: 'excellent' },
+                    { title: 'متوسط الإيراد لكل حافلة', value: '114,900 ر.س', sub: 'عائد سنوي متزن', badge: 'مردود', flag: 'good' }
+                ]
+            },
+            'fleet': {
+                title: 'إدارة الأسطول (Fleet Management)',
+                subtitle: 'مؤشرات الجاهزية والاستغلال والصيانة والتحسين المستمر للمركبات',
+                icon: 'fa-solid fa-bus',
+                kpis: [
+                    { title: 'إجمالي أسطول الحافلات', value: '1,240', sub: 'حافلة مسجلة', badge: 'أسطول', flag: 'excellent' },
+                    { title: 'الحافلات الجاهزة فوراً', value: '1,141', sub: 'جاهزية 92%', badge: 'جاهزية', flag: 'excellent' },
+                    { title: 'الحافلات في الورشة للصيانة', value: '72', sub: 'صيانة دورية وإصلاح', badge: 'ورشة', flag: 'good' },
+                    { title: 'الحافلات الاحتياطية', value: '27', sub: 'جاهزة للتدخل', badge: 'احتياط', flag: 'excellent' },
+                    { title: 'متوسط عمر الأسطول', value: '3.4 سنوات', sub: 'أسطول حديث ومحدث', badge: 'عمر الأسطول', flag: 'excellent' },
+                    { title: 'نسبة استغلال المقاعد', value: '88.5%', sub: 'المستهدف &ge; 85%', badge: 'استغلال', flag: 'excellent' },
+                    { title: 'معدل الحوادث لكل 100 ألف كم', value: '0.04', sub: 'أدنى من الحد العالمي', badge: 'سلامة', flag: 'excellent' },
+                    { title: 'الالتزام بالفحص الدوري الدوري', value: '99.1%', sub: 'فحص فني ساري', badge: 'نظامي', flag: 'excellent' }
+                ]
+            },
+            'maintenance': {
+                title: 'إدارة الصيانة والورش المركزية (Maintenance)',
+                subtitle: 'متابعة أوامر الشغل، قطع الغيار، وسرعة المعالجة الفنية',
+                icon: 'fa-solid fa-screwdriver-wrench',
+                kpis: [
+                    { title: 'أوامر العمل المغلقة', value: '1,420', sub: 'أمر صيانة منجز', badge: 'أوامر عمل', flag: 'excellent' },
+                    { title: 'متوسط زمن الإصلاح MTTR', value: '4.2 ساعات', sub: 'المستهدف &le; 5 ساعات', badge: 'سرعة', flag: 'excellent' },
+                    { title: 'الأعمال المتراكمة (Backlog)', value: '3.1%', sub: 'المستهدف &le; 5%', badge: '🟢 منخفض', flag: 'excellent' },
+                    { title: 'الفنيون المعتمدون', value: '85', sub: 'فني وكهربائي وميكانيكي', badge: 'كوادر', flag: 'excellent' },
+                    { title: 'توفر قطع الغيار الاستهلاكية', value: '98.5%', sub: 'من واقع المخازن', badge: 'مخزون', flag: 'excellent' },
+                    { title: 'الصيانة الوقائية المنفذة', value: '96.2%', sub: 'وفق الجدول الزمني', badge: 'وقائي', flag: 'excellent' },
+                    { title: 'معدل إعادة الإصلاح', value: '1.2%', sub: 'جودة صيانة عالية', badge: 'جودة', flag: 'excellent' },
+                    { title: 'رضا إدارات التشغيل عن الصيانة', value: '92.0%', sub: 'تقييم داخلي شهري', badge: 'رضا', flag: 'excellent' }
+                ]
+            },
+            'hr': {
+                title: 'إدارة الموارد البشرية (Human Resources)',
+                subtitle: 'مؤشرات التوطين والاستبقاء والكفاءات وساعات التطوير',
+                icon: 'fa-solid fa-users',
+                kpis: [
+                    { title: 'إجمالي القوى العاملة', value: '1,500', sub: 'موظف وسائق وإداري', badge: 'عدد', flag: 'excellent' },
+                    { title: 'نسبة التوطين (سعودة)', value: '38.5%', sub: 'نطاق بلاتيني (المستهدف 35%)', badge: 'سعودة', flag: 'excellent' },
+                    { title: 'معدل استبقاء الموظفين', value: '89.0%', sub: 'المستهدف 85%', badge: 'استبقاء', flag: 'excellent' },
+                    { title: 'معدل دوران العمل السنوي', value: '8.2%', sub: 'أقل من الحد الأقصى (10%)', badge: 'دوران', flag: 'excellent' },
+                    { title: 'ساعات التدريب لكل موظف', value: '4.8 ساعات', sub: 'تطوير مستمر', badge: 'تدريب', flag: 'excellent' },
+                    { title: 'خطط الإحلال والتعاقب الوظيفي', value: '82.0%', sub: 'جاهزية القيادات البديلة', badge: 'تعاقب', flag: 'good' },
+                    { title: 'مؤشر رضا وسعادة الموظفين', value: '86.5%', sub: 'استبيان المناخ المؤسسي', badge: 'بيئة العمل', flag: 'excellent' }
+                ]
+            },
+            'it': {
+                title: 'إدارة تقنية المعلومات والتحول الرقمي (IT)',
+                subtitle: 'مؤشرات البنية الرقمية، الربط السحابي، والدعم الفني والأمن السيبراني',
+                icon: 'fa-solid fa-laptop-code',
+                kpis: [
+                    { title: 'أتمتة العمليات والأنظمة', value: '78.0%', sub: 'المستهدف 80%', badge: 'أتمتة', flag: 'good' },
+                    { title: 'جاهزية السيرفرات والشبكة', value: '99.9%', sub: 'تشغيل بدون انقطاع', badge: 'Uptime', flag: 'excellent' },
+                    { title: 'متوسط إغلاق تذاكر الدعم', value: '2.1 ساعات', sub: 'المستهدف &le; 3 ساعات', badge: 'دعم فني', flag: 'excellent' },
+                    { title: 'حوادث الأمن السيبراني', value: '0', sub: 'حماية وتشفير متكامل', badge: 'أمان', flag: 'excellent' },
+                    { title: 'رضا المستخدمين عن الأنظمة', value: '91.0%', sub: 'خدمات الدعم والتطبيقات', badge: 'رضا IT', flag: 'excellent' },
+                    { title: 'اكتمال النسخ الاحتياطي', value: '100%', sub: 'نسخ يومي سحابي مشفر', badge: 'Backup', flag: 'excellent' },
+                    { title: 'إنجاز مشاريع التحول الرقمي', value: '94.5%', sub: 'حسب الجدول المعتمد', badge: 'مشاريع', flag: 'excellent' }
+                ]
+            },
+            'procurement': {
+                title: 'إدارة المشتريات وسلاسل الإمداد (Procurement)',
+                subtitle: 'مؤشرات سرعة دورة الشراء، تقييم الموردين، والتوفير في الميزانيات',
+                icon: 'fa-solid fa-truck-ramp-box',
+                kpis: [
+                    { title: 'متوسط دورة أمر الشراء', value: '5.8 أيام', sub: 'المستهدف &le; 7 أيام', badge: 'دورة الشراء', flag: 'excellent' },
+                    { title: 'نسبة التوفير المالي المحققة', value: '11.2%', sub: 'مفاوضات وعقود جملة', badge: 'وفر', flag: 'excellent' },
+                    { title: 'معدل تقييم أداء الموردين', value: '91.5%', sub: 'التزام بالجودة والمواعيد', badge: 'موردون', flag: 'excellent' },
+                    { title: 'الالتزام بميزانية المشتريات', value: '96.8%', sub: 'تحكم في المصاريف', badge: 'ميزانية', flag: 'excellent' },
+                    { title: 'توفر قطع الغيار بالمخازن', value: '98.5%', sub: 'عدم توقف الحافلات', badge: 'قطع غيار', flag: 'excellent' },
+                    { title: 'دقة الجرد الدوري للمستودعات', value: '99.2%', sub: 'مطابقة قياسية', badge: 'جرد', flag: 'excellent' },
+                    { title: 'العقود الإطارية النشطة', value: '34 عقداً', sub: 'أسعار تفضيلية مثبتة', badge: 'عقود', flag: 'excellent' }
+                ]
+            },
+            'strategy': {
+                title: 'الاستراتيجية ومكتب PMO (Strategy & Governance)',
+                subtitle: 'متابعة نضج الأداء، الأهداف الاستراتيجية، وإدارة المخاطر',
+                icon: 'fa-solid fa-chess',
+                kpis: [
+                    { title: 'تحقيق الأهداف الاستراتيجية', value: '85.0%', sub: 'المستهدف 85%', badge: 'أهداف', flag: 'excellent' },
+                    { title: 'إنجاز مبادرات مكتب PMO', value: '92.0%', sub: 'المستهدف 90%', badge: 'مبادرات', flag: 'excellent' },
+                    { title: 'معالجة المخاطر التشغيلية', value: '88.0%', sub: 'سجل المخاطر المؤسسي', badge: 'مخاطر', flag: 'good' },
+                    { title: 'نضج الحوكمة المؤسسية', value: '90.0%', sub: 'معايير الامتثال المعتمدة', badge: 'حوكمة', flag: 'excellent' },
+                    { title: 'الالتزام بميزانيات المبادرات', value: '94.5%', sub: 'إنفاق منضبط', badge: 'ميزانية PMO', flag: 'excellent' },
+                    { title: 'معالم المشاريع في مواعيدها', value: '89.5%', sub: 'Milestones on track', badge: 'معالم', flag: 'good' }
+                ]
+            }
+        };
+
+        // Charts Instances
+        let financialTrendChartInstance = null;
+        let kpiDistributionChartInstance = null;
+        let departmentsBenchmarkChartInstance = null;
+        let complianceChartInstance = null;
+        let drilldownChartInstance = null;
+
+        // Current Language State
+        let currentLang = 'ar';
+
+        // Translation Dictionary
+        const i18nData = {
+            'ar': {
+                'demo-badge': 'بيئة عرض تجريبية متعددة العملاء (Client Showcase Demo)',
+                'demo-hint': 'اختر هوية العميل أو خصص الهوية الحية للعرض الفوري:',
+                'client-select-lbl': 'عرض الهوية لـ:',
+                'btn-customizer': 'تخصيص عميل جديد...',
+                'brand-subtitle-text': 'منصة الإدارة والتحكم التنفيذي ومراقبة مؤشرات الأداء الحية',
+                'period-ytd': 'كامل العام YTD 2026',
+                'period-q3': 'الربع الثالث Q3 2026',
+                'period-aug': 'أغسطس 2026 (الفعلي المعتمد)',
+                'period-jul': 'يوليو 2026',
+                'btn-export': 'تصدير التقرير',
+                'nav-overview': 'الرئيسية والتحليل الموحد',
+                'nav-sectors': 'القطاعات ومراكز الأعمال',
+                'nav-ops-portal': 'بوابة التشغيل والأسطول',
+                'nav-comp-portal': 'الامتثال والحوكمة والمخاطر',
+                'nav-projects-portal': 'المشاريع الاستراتيجية والترددية',
+                'nav-departments-grid': 'كافة الإدارات التخصصية (12)',
+                'overview-badge': 'مصفوفة قياس الأداء المؤسسي الشامل',
+                'overview-title': 'الملخص التنفيذي الموحد',
+                'overview-desc': 'نظام متكامل يربط بيانات الفروع، العمليات اليومية، الأنظمة المالية (ERP)، إدارة الأسطول، والمبيعات لتقديم رؤية استراتيجية فورية لصناع القرار.',
+                'hero-revenue-lbl': 'إجمالي الإيرادات',
+                'hero-ebitda-lbl': 'هامش EBITDA',
+                'hero-achievement-lbl': 'نسبة تحقيق الأهداف',
+                'hero-clients-lbl': 'العملاء النشطون',
+                'filter-kpi-status-lbl': 'تصفية حسب حالة المؤشر:',
+                'flt-all': 'الكل (56)',
+                'flt-excellent': '🟢 ممتاز (38)',
+                'flt-good': '🟡 جيد (14)',
+                'flt-poor': '🔴 يحتاج تحسين (4)',
+                'chart-financial-trend-title': 'مسار الإيرادات والربحية الشهرية (2026)',
+                'chart-financial-trend-sub': 'مقارنة الإيرادات الفعلية مع التكاليف وصافي الربح المحقق (مليون ريال)',
+                'chart-kpi-dist-title': 'توزيع صحة المؤشرات',
+                'chart-dept-benchmark-title': 'مؤشر كفاءة الإدارات والقطاعات (Benchmark Index)',
+                'chart-dept-benchmark-sub': 'معدل تحقيق المستهدفات لكل قطاع تنفيذي مقارنة بنسبة الأساس 100%',
+                'btn-view-all-depts': 'عرض تفاصيل الإدارات',
+                'section-top-kpis-title': 'أبرز مؤشرات الأداء الحيوية (Executive Highlights)',
+                'section-top-kpis-hint': 'اضغط على أي مؤشر لعرض تفاصيل التحليل التاريخي والمستهدف'
+            },
+            'en': {
+                'demo-badge': 'Multi-Client Enterprise Showcase Demo Environment',
+                'demo-hint': 'Select client identity or live-customize for instant pitch:',
+                'client-select-lbl': 'Showcase for:',
+                'btn-customizer': 'Customize Client Brand...',
+                'brand-subtitle-text': 'Executive Performance, Command & Real-time Operations Intelligence Platform',
+                'period-ytd': 'Full Year YTD 2026',
+                'period-q3': 'Third Quarter Q3 2026',
+                'period-aug': 'August 2026 (Audited Actual)',
+                'period-jul': 'July 2026',
+                'btn-export': 'Export Reports',
+                'nav-overview': 'Executive Overview',
+                'nav-sectors': 'Business Sectors',
+                'nav-ops-portal': 'Fleet & Operations',
+                'nav-comp-portal': 'Compliance & Governance',
+                'nav-projects-portal': 'Strategic Projects',
+                'nav-departments-grid': 'All Specialized Departments (12)',
+                'overview-badge': 'Unified Corporate Performance Matrix',
+                'overview-title': 'Executive Performance Overview',
+                'overview-desc': 'End-to-end platform bridging branch operations, ERP AX financial ledgers, fleet telemetry, and sales capacity to deliver instant executive insights.',
+                'hero-revenue-lbl': 'Total Revenue',
+                'hero-ebitda-lbl': 'EBITDA Margin',
+                'hero-achievement-lbl': 'Target Achievement',
+                'hero-clients-lbl': 'Active Clients',
+                'filter-kpi-status-lbl': 'Filter by KPI Status:',
+                'flt-all': 'All (56)',
+                'flt-excellent': '🟢 Excellent (38)',
+                'flt-good': '🟡 Good (14)',
+                'flt-poor': '🔴 Needs Attention (4)',
+                'chart-financial-trend-title': 'Monthly Revenue & Profitability Trajectory (2026)',
+                'chart-financial-trend-sub': 'Actual Revenue vs Operating Costs & Net Profit (SAR Million)',
+                'chart-kpi-dist-title': 'KPI Health Distribution',
+                'chart-dept-benchmark-title': 'Department Benchmark Performance Index',
+                'chart-dept-benchmark-sub': 'Target Achievement rate across executive divisions vs 100% baseline',
+                'btn-view-all-depts': 'View All Departments',
+                'section-top-kpis-title': 'Core Executive KPI Highlights',
+                'section-top-kpis-hint': 'Click any metric card to view historical trend & target benchmarks'
+            }
+        };
+
+        // Navigation Function
+        function navigateToView(viewId) {
+            document.querySelectorAll('.view-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('view-' + viewId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('nav-tab-active');
+            });
+            const activeTab = document.getElementById('tab-' + viewId);
+            if (activeTab) activeTab.classList.add('nav-tab-active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Initialize view-specific charts if needed
+            if (viewId === 'compliance-portal' && !complianceChartInstance) {
+                initComplianceChart();
+            }
+        }
+
+        // Initialize Main Charts
+        function initMainCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            const isMobile = window.innerWidth < 640;
+            const fontFam = currentLang === 'ar' ? 'Tajawal' : 'Inter';
+            const legendFontSize = isMobile ? 9 : 11;
+            const axisFontSize = isMobile ? 8 : 10;
+
+            // 1. Financial Trend Chart
+            const ctx1 = document.getElementById('financialTrendChart');
+            if (ctx1) {
+                if (financialTrendChartInstance) financialTrendChartInstance.destroy();
+                financialTrendChartInstance = new Chart(ctx1.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: currentLang === 'ar' ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: currentLang === 'ar' ? 'الإيرادات الفعلية (M)' : 'Actual Revenue (M)',
+                                data: [15.2, 16.8, 18.1, 19.5, 21.0, 22.4, 23.5, 24.8],
+                                borderColor: 'var(--brand-primary)',
+                                backgroundColor: 'rgba(10, 28, 59, 0.08)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.35,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'line',
+                                label: currentLang === 'ar' ? 'مستهدف النمو' : 'Growth Target',
+                                data: [14.5, 15.8, 17.0, 18.2, 19.5, 21.0, 22.2, 23.5],
+                                borderColor: '#fab800',
+                                borderWidth: 2,
+                                borderDash: [4, 4],
+                                pointBackgroundColor: '#fab800',
+                                pointRadius: 2.5,
+                                fill: false,
+                                tension: 0.3,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'bar',
+                                label: currentLang === 'ar' ? 'تكاليف التشغيل (M)' : 'Operating Costs (M)',
+                                data: [9.5, 10.2, 11.0, 11.8, 12.5, 13.1, 13.9, 14.2],
+                                backgroundColor: 'rgba(148, 163, 184, 0.65)',
+                                borderRadius: 6,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'bar',
+                                label: currentLang === 'ar' ? 'صافي الربح (M)' : 'Net Profit (M)',
+                                data: [2.5, 3.1, 3.8, 4.2, 4.9, 5.3, 5.8, 6.2],
+                                backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                                borderRadius: 6,
+                                yAxisID: 'y'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', labels: { font: { family: fontFam, weight: 'bold', size: legendFontSize } } },
+                            tooltip: { padding: 8, bodyFont: { family: fontFam, size: axisFontSize }, titleFont: { family: fontFam, weight: 'bold', size: legendFontSize } }
+                        },
+                        scales: {
+                            y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFam, size: axisFontSize } } },
+                            x: { grid: { display: false }, ticks: { font: { family: fontFam, size: axisFontSize } } }
+                        }
+                    }
+                });
+            }
+
+            // 2. KPI Distribution Doughnut
+            const ctx2 = document.getElementById('kpiDistributionChart');
+            if (ctx2) {
+                if (kpiDistributionChartInstance) kpiDistributionChartInstance.destroy();
+                kpiDistributionChartInstance = new Chart(ctx2.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: currentLang === 'ar' ? ['ممتاز 🟢', 'جيد 🟡', 'انتباه 🔴'] : ['Excellent 🟢', 'Good 🟡', 'Attention 🔴'],
+                        datasets: [{
+                            data: [38, 14, 4],
+                            backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                            hoverOffset: 6,
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '72%',
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+
+            // 3. Departments Benchmark Bar Chart
+            const ctx3 = document.getElementById('departmentsBenchmarkChart');
+            if (ctx3) {
+                if (departmentsBenchmarkChartInstance) departmentsBenchmarkChartInstance.destroy();
+                departmentsBenchmarkChartInstance = new Chart(ctx3.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: currentLang === 'ar' ? 
+                            ['المالية', 'العمليات', 'المبيعات', 'الأسطول', 'الصيانة', 'الموارد البشرية', 'تقنية المعلومات', 'المشتريات', 'الامتثال', 'الاستراتيجية PMO'] :
+                            ['Finance', 'Operations', 'Sales', 'Fleet', 'Maintenance', 'HR', 'IT', 'Procurement', 'Compliance', 'PMO & Strategy'],
+                        datasets: [
+                            {
+                                label: currentLang === 'ar' ? 'نسبة تحقيق المستهدف (%)' : 'Achievement Rate (%)',
+                                data: [98.5, 96.2, 94.0, 92.0, 91.5, 89.0, 92.5, 95.0, 94.5, 90.0],
+                                backgroundColor: [
+                                    '#1e40af', '#2563eb', '#0284c7', '#06b6d4', '#0d9488',
+                                    '#10b981', '#6366f1', '#8b5cf6', '#4f46e5', '#334155'
+                                ],
+                                borderRadius: 8
+                            }
+                        ]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { bodyFont: { family: fontFam, size: axisFontSize } }
+                        },
+                        scales: {
+                            x: { min: 80, max: 100, grid: { color: '#f1f5f9' }, ticks: { font: { family: fontFam, size: axisFontSize } } },
+                            y: { grid: { display: false }, ticks: { font: { family: fontFam, weight: 'bold', size: axisFontSize } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize Compliance Chart
+        function initComplianceChart() {
+            const ctx = document.getElementById('complianceChart');
+            if (!ctx) return;
+            const fontFam = currentLang === 'ar' ? 'Tajawal' : 'Inter';
+            if (complianceChartInstance) complianceChartInstance.destroy();
+            complianceChartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: currentLang === 'ar' ? ['مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس'] : ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    datasets: [{
+                        label: currentLang === 'ar' ? 'معدل الالتزام والامتثال %' : 'Compliance Rate %',
+                        data: [91.5, 92.4, 93.8, 94.2, 95.1, 94.5],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 85, max: 100, ticks: { font: { family: fontFam } } },
+                        x: { ticks: { font: { family: fontFam } } }
+                    }
+                }
+            });
+        }
+
+        // KPI Drilldown Modal
+        function showKpiDrilldown(kpiKey) {
+            const modal = document.getElementById('kpiDrilldownModal');
+            if (!modal) return;
+
+            const titleEl = document.getElementById('drilldown-title');
+            const subEl = document.getElementById('drilldown-sub');
+            const valEl = document.getElementById('drilldown-val');
+            const targetEl = document.getElementById('drilldown-target');
+            const flagEl = document.getElementById('drilldown-flag');
+
+            let histData = [120, 125, 130, 136, 140, 142.5];
+            let histLabels = currentLang === 'ar' ? ['مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس'] : ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+
+            if (kpiKey === 'revenue') {
+                titleEl.innerText = currentLang === 'ar' ? 'إجمالي الإيرادات الفعلية' : 'Total Audited Revenue';
+                subEl.innerText = currentLang === 'ar' ? 'نمو سنوي قوي وتجاوز للمستهدفات المالية' : 'Strong YoY expansion exceeding targets';
+                valEl.innerText = '142.5 M';
+                targetEl.innerText = '138.0 M';
+                flagEl.innerText = '🟢 ممتاز';
+                histData = [15.2, 16.8, 18.1, 19.5, 21.0, 24.8];
+            } else if (kpiKey === 'ebitda') {
+                titleEl.innerText = currentLang === 'ar' ? 'هامش EBITDA التشغيلي' : 'Operational EBITDA Margin';
+                subEl.innerText = currentLang === 'ar' ? 'مؤشر الربحية التشغيلية قبل الفوائد والضرائب والإهلاك' : 'Operating profitability before interest and taxes';
+                valEl.innerText = '34.5%';
+                targetEl.innerText = '35.0%';
+                flagEl.innerText = '🟢 ممتاز';
+                histData = [31.2, 32.5, 33.1, 34.0, 34.2, 34.5];
+            } else if (kpiKey === 'fleet') {
+                titleEl.innerText = currentLang === 'ar' ? 'جاهزية أسطول الحافلات' : 'Fleet Operational Readiness';
+                subEl.innerText = currentLang === 'ar' ? 'نسبة الحافلات الصالحة والمجهزة للانطلاق الفوري' : 'Percentage of buses fully ready for deployment';
+                valEl.innerText = '92.0%';
+                targetEl.innerText = '90.0%';
+                flagEl.innerText = '🟢 ممتاز';
+                histData = [88.5, 89.2, 90.1, 91.5, 91.8, 92.0];
+            } else {
+                titleEl.innerText = currentLang === 'ar' ? 'مؤشر الأداء التنفيذي' : 'Executive Metric Detail';
+                subEl.innerText = currentLang === 'ar' ? 'تحليل الأداء الفعلي مقابل المستهدف المعتمد' : 'Actual vs Approved Target Analysis';
+                valEl.innerText = '92.5%';
+                targetEl.innerText = '90.0%';
+                flagEl.innerText = '🟢 ممتاز';
+                histData = [85, 87, 88, 90, 91, 92.5];
+            }
+
+            modal.classList.remove('hidden');
+
+            // Render Drilldown Chart
+            const ctx = document.getElementById('drilldownChart');
+            if (ctx) {
+                if (drilldownChartInstance) drilldownChartInstance.destroy();
+                drilldownChartInstance = new Chart(ctx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: histLabels,
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'الأداء الفعلي' : 'Actual Performance',
+                            data: histData,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { grid: { color: '#f1f5f9' } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function closeKpiDrilldown() {
+            document.getElementById('kpiDrilldownModal').classList.add('hidden');
+        }
+
+        // Department Modal
+        function showDepartmentModal(deptKey) {
+            const data = departmentDetails[deptKey];
+            if (!data) return;
+
+            document.getElementById('dept-modal-title').innerText = data.title;
+            document.getElementById('dept-modal-sub').innerText = data.subtitle;
+            document.getElementById('dept-modal-icon').className = data.icon;
+
+            const container = document.getElementById('dept-modal-cards');
+            container.innerHTML = '';
+
+            data.kpis.forEach(kpi => {
+                const flagClass = kpi.flag === 'excellent' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                  kpi.flag === 'good' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                  'bg-rose-50 text-rose-700 border-rose-200';
+
+                const cardHtml = `
+                    <div class="kpi-card p-4 flex flex-col justify-between h-36 bg-slate-50/50">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-black text-slate-800">${kpi.title}</span>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border ${flagClass}">${kpi.badge}</span>
+                        </div>
+                        <div class="my-1">
+                            <div class="text-2xl font-black text-slate-900">${kpi.value}</div>
+                            <div class="text-[10px] text-slate-500 font-bold mt-0.5">${kpi.sub}</div>
+                        </div>
+                        <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                            <div class="bg-blue-600 h-1.5 rounded-full" style="width: 95%"></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            document.getElementById('departmentModal').classList.remove('hidden');
+        }
+
+        function closeDepartmentModal() {
+            document.getElementById('departmentModal').classList.add('hidden');
+        }
+
+        // Export Modal & Simulated Action
+        function openExportModal() {
+            document.getElementById('exportModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function triggerExport(format) {
+            closeExportModal();
+            const clientName = document.getElementById('brand-name').innerText;
+            const message = currentLang === 'ar' ? 
+                `جاري تجهيز تقرير الأداء المعتمد (${format.toUpperCase()}) لهوية: ${clientName}... تم التحميل بنجاح!` :
+                `Generating certified performance report (${format.toUpperCase()}) for: ${clientName}... Download ready!`;
+            showToast(message, 'success');
+        }
+
+        // Client Switcher Presets
+        function setClientPreset(presetKey) {
+            const config = clientPresets[presetKey];
+            if (!config) return;
+
+            document.documentElement.style.setProperty('--brand-primary', config.primaryColor);
+            document.documentElement.style.setProperty('--brand-secondary', config.secondaryColor);
+
+            document.getElementById('brand-name').innerHTML = `<span>${config.name}</span>`;
+            document.getElementById('hero-company-name').innerText = config.name;
+            
+            // Brand Tag & Accent Dot
+            const tagEl = document.getElementById('brand-tag');
+            if (tagEl) {
+                tagEl.className = `text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-md ${config.tagBg || 'bg-amber-50 text-amber-800 border border-amber-300/80'} uppercase shrink-0 flex items-center gap-1`;
+                tagEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color: ${config.dotColor || '#fab800'}"></span><span>${config.tag}</span>`;
+            }
+
+            document.getElementById('brand-subtitle').querySelector('span:last-child').innerText = config.subtitle;
+            
+            // Logo Container (Image logo for CMC vs Vector Icon for other presets)
+            const logoContainer = document.getElementById('brand-logo-container');
+            if (logoContainer) {
+                if (config.isLogoImage) {
+                    logoContainer.className = "h-10 sm:h-12 flex items-center justify-center shrink-0";
+                    logoContainer.innerHTML = `<img id="brand-logo-img" src="${config.logoSrc}" alt="${config.name}" class="h-9 sm:h-11 w-auto object-contain filter drop-shadow-xs" />`;
+                } else {
+                    logoContainer.className = `w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${config.logoBg} flex items-center justify-center text-white shadow-md shrink-0`;
+                    logoContainer.innerHTML = `<i class="fa-solid ${config.logoIcon || 'fa-chart-line'} text-xs sm:text-sm"></i>`;
+                }
+            }
+
+            // Active button styling
+            ['cmc', 'logistics', 'hospitality', 'holding'].forEach(k => {
+                const btn = document.getElementById('btn-preset-' + k);
+                if (btn) {
+                    if (k === presetKey) {
+                        btn.className = "px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-[#0a1c3b] text-white border border-[#fab800]/50 shadow-xs flex items-center gap-1.5";
+                    } else {
+                        btn.className = "px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 flex items-center gap-1.5";
+                    }
+                }
+            });
+
+            // Re-render charts with new theme colors
+            initMainCharts();
+
+            showToast(currentLang === 'ar' ? `تم تفعيل هوية: ${config.name}` : `Switched to: ${config.name}`, 'info');
+        }
+
+        // Custom Client Modal Logic
+        let customThemePrimary = '#1e40af';
+        let customThemeSecondary = '#0ea5e9';
+
+        function openCustomizerModal() {
+            document.getElementById('customizerModal').classList.remove('hidden');
+        }
+
+        function closeCustomizerModal() {
+            document.getElementById('customizerModal').classList.add('hidden');
+        }
+
+        function selectCustomTheme(primary, secondary) {
+            customThemePrimary = primary;
+            customThemeSecondary = secondary;
+        }
+
+        function applyCustomClient() {
+            const name = document.getElementById('customClientName').value.trim();
+            const sub = document.getElementById('customClientSubtitle').value.trim();
+            if (!name) return;
+
+            document.documentElement.style.setProperty('--brand-primary', customThemePrimary);
+            document.documentElement.style.setProperty('--brand-secondary', customThemeSecondary);
+
+            document.getElementById('brand-name').innerHTML = `<span>${name}</span>`;
+            document.getElementById('hero-company-name').innerText = name;
+            
+            const tagEl = document.getElementById('brand-tag');
+            if (tagEl) {
+                tagEl.className = 'text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 uppercase shrink-0 flex items-center gap-1';
+                tagEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span><span>Custom Pitch</span>';
+            }
+
+            document.getElementById('brand-subtitle').querySelector('span:last-child').innerText = sub || 'Executive Operational Intelligence Platform';
+
+            const logoContainer = document.getElementById('brand-logo-container');
+            if (logoContainer) {
+                logoContainer.className = 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-md shrink-0';
+                logoContainer.innerHTML = '<i class="fa-solid fa-briefcase text-xs sm:text-sm"></i>';
+            }
+
+            closeCustomizerModal();
+            initMainCharts();
+            showToast(currentLang === 'ar' ? `تم تطبيق هوية العميل المخصصة: ${name} بنجاح!` : `Custom client branding applied: ${name}!`, 'success');
+        }
+
+        // KPI Status Filter
+        function filterKpiStatus(status) {
+            ['all', 'excellent', 'good', 'poor'].forEach(s => {
+                const btn = document.getElementById('flt-' + s);
+                if (btn) {
+                    if (s === status) {
+                        btn.className = "px-3 py-1.5 rounded-xl text-xs font-black bg-blue-600 text-white shadow-xs";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200";
+                    }
+                }
+            });
+
+            const cards = document.querySelectorAll('#overview-kpi-grid .kpi-card');
+            cards.forEach(card => {
+                if (status === 'all') {
+                    card.style.display = 'flex';
+                } else if (status === 'excellent') {
+                    card.style.display = card.innerText.includes('ممتاز') || card.innerText.includes('Excellent') ? 'flex' : 'none';
+                } else if (status === 'good') {
+                    card.style.display = card.innerText.includes('جيد') || card.innerText.includes('Good') ? 'flex' : 'none';
+                } else if (status === 'poor') {
+                    card.style.display = card.innerText.includes('انتباه') || card.innerText.includes('تحسين') || card.innerText.includes('Attention') ? 'flex' : 'none';
+                }
+            });
+        }
+
+        // Live Search Filter
+        function handleKpiSearch(query) {
+            const q = query.toLowerCase().trim();
+            const cards = document.querySelectorAll('#overview-kpi-grid .kpi-card');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        // Period Change Handler
+        function handlePeriodChange(val) {
+            showToast(currentLang === 'ar' ? `تم تحديث المؤشرات وفق الفترة: ${val.toUpperCase()}` : `Metrics updated for period: ${val.toUpperCase()}`, 'info');
+        }
+
+        // Bilingual Toggle
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            const langBtnText = document.getElementById('langToggleText');
+            if (langBtnText) langBtnText.innerText = currentLang === 'ar' ? 'English (EN)' : 'العربية (AR)';
+
+            // Update text elements with data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18nData[currentLang] && i18nData[currentLang][key]) {
+                    el.innerText = i18nData[currentLang][key];
+                }
+            });
+
+            // Rebuild charts for RTL/LTR font changes
+            initMainCharts();
+            if (complianceChartInstance) initComplianceChart();
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-800 text-white' :
+                            type === 'error' ? 'bg-rose-800 text-white' :
+                            'bg-slate-900 text-white';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' :
+                         type === 'error' ? 'fa-triangle-exclamation text-rose-400' :
+                         'fa-circle-info text-blue-400';
+
+            toast.className = `${bgClass} p-3.5 px-4 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-bold pointer-events-auto border border-white/10 transition-all duration-300 transform -translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('-translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function simulateAction(msg) {
+            showToast(msg, 'success');
+        }
+
+        // Auto initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initMainCharts();
+        });
+    </script>
+</body>
+</html>
