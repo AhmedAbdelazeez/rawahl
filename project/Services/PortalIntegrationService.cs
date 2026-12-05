@@ -541,28 +541,6 @@ namespace project.Services
             return await UploadFileAsync($"api/maintenance/bulk-upload?branchName={Uri.EscapeDataString(branchName)}", file, "Maintenance");
         }
 
-        public async Task<System.Text.Json.JsonElement?> GetWarehouseItemsAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate)
-        {
-            try
-            {
-                var url = $"api/warehouse/items?page={page}&pageSize={pageSize}";
-                if (fromDate.HasValue) url += $"&fromDate={fromDate.Value:yyyy-MM-dd}";
-                if (toDate.HasValue) url += $"&toDate={toDate.Value:yyyy-MM-dd}";
-
-                var response = await _httpClient.GetAsync(url);
-                if (response.IsSuccessStatusCode)
-                {
-                    var json = await response.Content.ReadAsStringAsync();
-                    return System.Text.Json.JsonDocument.Parse(json).RootElement;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching paginated Warehouse items from portal API.");
-            }
-            return null;
-        }
-
         public async Task<System.Text.Json.JsonElement?> GetWarehouseKpisAsync()
         {
             try

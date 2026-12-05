@@ -56,6 +56,7 @@
     let operationsKpiData = null;
     let maintenanceKpiData = null;
     let fleetIndicatorsData = null;
+    let warehouseKpiData = null;
     let salesKpiData = null;
     let isLoading = false;
     let lastError = null;
@@ -82,7 +83,7 @@
         showLoadingStates();
 
         try {
-            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis] = await Promise.all([
+            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis] = await Promise.all([
                 fetchJson('summary'),
                 fetchJson('kpis'),
                 fetchJson('project-kpis'),
@@ -99,7 +100,8 @@
                 fetchJson('operations-kpis'),
                 fetchJson('maintenance-kpis'),
                 fetchJson('fleet-indicators').catch(() => null),
-                fetchJson('sales-kpis').catch(() => null)
+                fetchJson('sales-kpis').catch(() => null),
+                fetchJson('warehouse-kpis').catch(() => null)
             ]);
             portalData = summary;
             kpiData = kpis;
@@ -117,6 +119,7 @@
             operationsKpiData = operationsKpis;
             maintenanceKpiData = maintenanceKpis;
             fleetIndicatorsData = fleetIndicators;
+            warehouseKpiData = warehouseKpis;
             salesKpiData = salesKpis;
 
             renderAll();
@@ -171,6 +174,7 @@
         safeRender('renderTourismKpis', renderTourismKpis);
         safeRender('renderOperationsKpis', renderOperationsKpis);
         safeRender('renderFleetIndicators', renderFleetIndicators);
+        safeRender('renderWarehouseKpis', renderWarehouseKpis);
         safeRender('renderSalesKpis', renderSalesKpis);
         safeRender('renderMaintenanceDeptKpis', renderMaintenanceDeptKpis);
     }
@@ -878,6 +882,130 @@
 
         renderCategory('fleet-bus', d.buses);
         renderCategory('fleet-svc', d.serviceVehicles);
+    }
+
+    // ───────── Storage / Warehouse: Rawahel's "Warehouse: stock value" workbook ─────────
+    let warehouseTrendChart = null;
+
+    function renderWarehouseKpis() {
+        if (!warehouseKpiData) return;
+        const w = warehouseKpiData;
+        const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const sar = v => v == null ? '--' : formatNumber(Math.round(v));
+        const pc = v => v == null ? '--' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
+        const share = v => (Number(v) || 0).toFixed(1) + '%';
+        const day = s => s ? new Date(s).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        const month = s => s ? new Date(s).toLocaleDateString(locale, { month: 'short', year: 'numeric' }) : '';
+        const set = (id, v, sub) => { setTextIfExists('val-' + id, v); if (sub !== undefined) setTextIfExists('sub-' + id, sub); };
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No stock lines yet. Upload the AX inventory value report in the ERP.' : 'لا توجد أرصدة بعد. ارفع تقرير قيمة المخزون من AX في نظام ERP.') + '</span>';
+
+        const latest = day(w.latestMonthEnd);
+        document.querySelectorAll('.wh-asof').forEach(el => { el.textContent = latest ? (isEn ? `(month end ${latest})` : `(نهاية شهر ${latest})`) : ''; });
+
+        // Row 1: value and trend
+        set('wh-stock-value', sar(w.stockValue), latest);
+        set('wh-change-month', pc(w.changeVsPreviousMonthPercent), w.previousMonthEnd ? (isEn ? 'vs ' : 'مقارنة بـ ') + month(w.previousMonthEnd) : '');
+        set('wh-change-year-end', pc(w.changeVsPreviousYearEndPercent), w.previousYearEnd ? (isEn ? 'vs ' : 'مقارنة بـ ') + month(w.previousYearEnd) : '');
+        set('wh-avg-current', sar(w.averageStockCurrentYear), isEn ? `${w.currentYearMonths} month ends` : `${w.currentYearMonths} نهاية شهر`);
+        setTextIfExists('lbl-wh-avg-current', isEn ? `Average stock ${w.currentYear}` : `متوسط المخزون ${w.currentYear}`);
+        set('wh-avg-previous', sar(w.averageStockPreviousYear), isEn ? `${w.previousYearMonths} month ends` : `${w.previousYearMonths} نهاية شهر`);
+        setTextIfExists('lbl-wh-avg-previous', isEn ? `Average stock ${w.currentYear - 1}` : `متوسط المخزون ${w.currentYear - 1}`);
+        set('wh-peak', sar(w.peakMonthEndValue), month(w.peakMonthEnd));
+
+        const colorChange = (id, v) => {
+            const el = document.getElementById('val-' + id);
+            if (!el) return;
+            el.style.color = v == null || v === 0 ? '' : (v < 0 ? '#be123c' : '#047857');
+        };
+        colorChange('wh-change-month', w.changeVsPreviousMonthPercent);
+        colorChange('wh-change-year-end', w.changeVsPreviousYearEndPercent);
+
+        // Row 2: value by warehouse group
+        set('wh-main-store', sar(w.mainStoreValue));
+        set('wh-custody', sar(w.custodyValue));
+        set('wh-glass', sar(w.glassValue));
+        set('wh-tools', sar(w.toolsValue));
+        set('wh-repaired', sar(w.repairedPartsValue));
+        set('wh-custody-share', share(w.custodySharePercent), isEn ? 'of stock value' : 'من قيمة المخزون');
+
+        // Row 3: the lines behind the value
+        set('wh-lines', sar(w.stockLines));
+        set('wh-items', sar(w.distinctItems));
+        set('wh-warehouses', sar(w.warehousesWithStock));
+        set('wh-negative-lines', sar(w.negativeStockLines));
+        set('wh-negative-value', sar(w.negativeLinesValue));
+        set('wh-zero-lines', sar(w.zeroValueLines));
+
+        // Detail tables: warehouse group and item group (the doughnut shows the positive slices;
+        // the list underneath shows every row, negative "Other" included, as the workbook does).
+        const groupNames = isEn ? {} : { 'Main store': 'المستودع الرئيسي', 'Custody': 'العهد', 'Glass': 'الزجاج', 'Tools': 'العدة', 'Other': 'أخرى' };
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#94a3b8'];
+        const valueList = (key, items, labelOf) => {
+            items = items || [];
+            const positive = items.filter(i => i.value > 0);
+            const canvas = document.getElementById('chart-' + key);
+            if (canvas && positive.length) {
+                renderDoughnut(canvas, 'chart-' + key, positive.map(labelOf), positive.map(i => Math.round(i.value)), positive.map(i => palette[items.indexOf(i) % palette.length]));
+            }
+            const list = document.getElementById(key + '-list');
+            if (list) {
+                list.innerHTML = items.length ? items.map((it, i) =>
+                    `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(labelOf(it))}</span>
+                        <span class="text-xs font-black text-slate-900 whitespace-nowrap">${sar(it.value)} <span class="text-slate-400">(${share(it.sharePercent)})</span></span>
+                    </div>`).join('') : empty;
+            }
+        };
+        valueList('wh-groups', w.warehouseGroups, i => groupNames[i.label] || i.label);
+        valueList('wh-item-groups', w.itemGroups, i => i.label === 'Other' ? (isEn ? 'Other' : 'أخرى') : i.label);
+
+        // Month-end trend
+        const months = w.months || [];
+        const body = document.getElementById('wh-month-rows');
+        if (body) {
+            body.innerHTML = months.length ? months.slice().reverse().map(m =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(month(m.monthEnd))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${sar(m.stockValue)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${sar(m.mainStore)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${sar(m.custody)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${sar(m.lines)}</td>
+                </tr>`).join('') : `<tr><td colspan="5" class="py-3">${empty}</td></tr>`;
+        }
+        const canvas = document.getElementById('chart-wh-trend');
+        if (canvas && window.Chart) {
+            const labels = months.map(m => month(m.monthEnd));
+            const series = [
+                { label: isEn ? 'Stock value' : 'قيمة المخزون', data: months.map(m => Math.round(m.stockValue)), borderColor: '#b0841a', backgroundColor: 'rgba(176,132,26,0.12)', fill: true },
+                { label: isEn ? 'Main store' : 'المستودع الرئيسي', data: months.map(m => Math.round(m.mainStore)), borderColor: '#10b981', backgroundColor: 'transparent' },
+                { label: isEn ? 'Custody' : 'العهد', data: months.map(m => Math.round(m.custody)), borderColor: '#3b82f6', backgroundColor: 'transparent' }
+            ];
+            if (warehouseTrendChart) {
+                warehouseTrendChart.data.labels = labels;
+                series.forEach((s, i) => { warehouseTrendChart.data.datasets[i].data = s.data; warehouseTrendChart.data.datasets[i].label = s.label; });
+                warehouseTrendChart.update();
+            } else {
+                warehouseTrendChart = new Chart(canvas, {
+                    type: 'line',
+                    data: { labels, datasets: series.map(s => ({ ...s, tension: 0.3, borderWidth: 2, pointRadius: 2 })) },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } }
+                        }
+                    }
+                });
+            }
+        }
     }
 
     // Sales Department: 9 simple indicators computed by NewFeature from the three Sales templates

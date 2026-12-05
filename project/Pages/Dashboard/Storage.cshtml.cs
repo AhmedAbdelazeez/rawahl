@@ -6,19 +6,17 @@ using project.Services;
 
 namespace project.Pages.Dashboard
 {
+    // The Storage department now lives inside the main dashboard (view "dept-storage"), like every
+    // other department. This address is kept so old links and bookmarks still land there.
     [Authorize]
     public class StorageModel : PageModel
     {
         private readonly IDepartmentAccessService _departmentAccessService;
-        private readonly ICurrentUserService _currentUserService;
 
-        public StorageModel(IDepartmentAccessService departmentAccessService, ICurrentUserService currentUserService)
+        public StorageModel(IDepartmentAccessService departmentAccessService)
         {
             _departmentAccessService = departmentAccessService;
-            _currentUserService = currentUserService;
         }
-
-        public string UserArabicDisplayName { get; set; } = string.Empty;
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -27,8 +25,7 @@ namespace project.Pages.Dashboard
                 return RedirectToPage("/Account/AccessDenied");
             }
 
-            UserArabicDisplayName = await _currentUserService.GetArabicDisplayNameAsync();
-            return Page();
+            return Redirect("/#dept-storage");
         }
     }
 }

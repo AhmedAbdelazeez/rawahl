@@ -276,6 +276,7 @@ const sectorMapping = {
     'dept-commercial': ['customer-retention', 'new-contracts', 'contract-renewal-rate', 'contract-turnaround', 'legal-disputes', 'customer-acquisition-cost', 'contract-value-growth'],
     'dept-sales': ['sales-active-customers', 'sales-new-customers', 'sales-top-segment', 'sales-fleet-buses', 'sales-fleet-seats', 'sales-requested', 'sales-scheduled', 'sales-coverage', 'sales-utilization'],
     'dept-fleet': ['fleet-bus-row-1', 'fleet-bus-row-2', 'fleet-bus-row-3', 'fleet-bus-status', 'fleet-bus-class', 'fleet-bus-models', 'fleet-bus-types', 'fleet-svc-row-1', 'fleet-svc-row-2', 'fleet-svc-status', 'fleet-svc-class', 'fleet-svc-models', 'fleet-svc-types'],
+    'dept-storage': ['wh-row-value', 'wh-row-groups', 'wh-row-lines', 'wh-groups', 'wh-item-groups', 'wh-trend'],
     'dept-maintenance': ['dm-total', 'dm-completed', 'dm-mttr', 'dm-waiting-parts', 'dm-in-progress', 'dm-backlog', 'dm-vehicles', 'dm-technicians', 'dm-workorders'],
     'dept-hr': ['hr-row-people', 'hr-row-tenure', 'hr-row-structure', 'hr-nationality', 'hr-groups', 'hr-age', 'hr-departments'],
     'dept-it': ['it-autom', 'it-uptime', 'it-ticket-time', 'it-incidents', 'it-satisfaction', 'it-backup', 'it-projects'],
@@ -448,6 +449,7 @@ function showView(viewName, isPopState) {
         'dept-ops': 'operations',
         'dept-fleet': 'fleet',
         'dept-maintenance': 'maintenance',
+        'dept-storage': 'storage',
         'dept-hr': 'hr',
         'dept-it': 'hr',
         'dept-procurement': 'hr',
@@ -619,7 +621,7 @@ function showView(viewName, isPopState) {
         if (viewProjectMakkahTour) viewProjectMakkahTour.classList.remove('hidden');
         document.getElementById('header-main-title').innerText = isEn ? 'Makkah Tour Project Details' : 'مشروع جولة مكة - التفاصيل';
         setTimeout(() => { if (window.initMakkahTourCharts) window.initMakkahTourCharts(); }, 100);
-    } else if (viewName === 'dept-fleet') {
+    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage') {
         viewKpiDashboard.classList.remove('hidden');
         applyKpiFilters(viewName);
 
@@ -651,7 +653,7 @@ function applyKpiFilters(viewName) {
 
     let isService = viewName.startsWith('service-') || ['contracts', 'hajj', 'leasing'].includes(viewName);
     let isDept = viewName.startsWith('dept-');
-    let isTransportDept = ['contracts', 'hajj', 'leasing', 'dept-finance', 'dept-commercial', 'dept-sales', 'dept-ops', 'dept-hr', 'dept-it', 'dept-procurement', 'dept-hse', 'dept-strategy', 'dept-audit', 'dept-fleet', 'dept-maintenance', 'dept-tourism'].includes(viewName);
+    let isTransportDept = ['contracts', 'hajj', 'leasing', 'dept-finance', 'dept-commercial', 'dept-sales', 'dept-ops', 'dept-hr', 'dept-it', 'dept-procurement', 'dept-hse', 'dept-strategy', 'dept-audit', 'dept-fleet', 'dept-maintenance', 'dept-storage', 'dept-tourism'].includes(viewName);
 
     sectorChartContainer.classList.remove('hidden');
     const execPanel = document.getElementById('executive-top-panel');
@@ -720,6 +722,7 @@ function applyKpiFilters(viewName) {
         else if (viewName === 'dept-commercial') sectorTitle = isEn ? 'Commercial Department' : 'الادارة التجارية';
         else if (viewName === 'dept-sales') sectorTitle = isEn ? 'Sales Department' : 'إدارة المبيعات';
         else if (viewName === 'dept-fleet') sectorTitle = isEn ? 'Fleet Department' : 'ادارة الاسطول';
+        else if (viewName === 'dept-storage') sectorTitle = isEn ? 'Storage Department' : 'إدارة التخزين';
         else if (viewName === 'dept-maintenance') sectorTitle = isEn ? 'Maintenance Department' : 'إدارة الصيانة';
         else if (viewName === 'dept-hr') sectorTitle = isEn ? 'Human Resources Department' : 'إدارة الموارد البشرية';
         else if (viewName === 'dept-it') sectorTitle = isEn ? 'Information Technology Department' : 'إدارة تقنية المعلومات';
@@ -866,6 +869,12 @@ function applyKpiFilters(viewName) {
                 badge = isEn ? 'Fleet Department' : 'إدارة الأسطول';
                 title = isEn ? 'Fleet Department - Operational Analysis' : 'ادارة الاسطول - التحليل التشغيلي';
                 desc = isEn ? 'Buses and service vehicles from the AX fixed-assets register: assignment, storage, age, kilometres, types and drivers.' : 'الحافلات ومركبات الخدمات من سجل الأصول في AX: التسليم والتخزين والعمر والكيلومترات والأنواع والسائقون.';
+                backAction = deptBackAction;
+                backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
+            } else if (viewName === 'dept-storage') {
+                badge = isEn ? 'Storage Department' : 'إدارة التخزين';
+                title = isEn ? 'Storage Department - Stock Value Analysis' : 'إدارة التخزين - تحليل قيمة المخزون';
+                desc = isEn ? 'Month-end stock value from the AX inventory value report: trend, warehouse groups, item groups and the lines behind the value.' : 'قيمة المخزون في نهاية كل شهر من تقرير قيمة المخزون في AX: الاتجاه، مجموعات المستودعات، مجموعات الأصناف، والأسطر خلف القيمة.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-maintenance') {
@@ -1707,6 +1716,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     'dept-ops': 'operations',
                     'dept-fleet': 'fleet',
                     'dept-maintenance': 'maintenance',
+                    'dept-storage': 'storage',
                     'dept-hr': 'hr',
                     'dept-it': 'hr',
                     'dept-procurement': 'hr',

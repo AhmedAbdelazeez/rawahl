@@ -281,19 +281,7 @@ namespace project.Controllers
             return Ok(data);
         }
 
-        // ============== Storage / Warehouse Department landing page ==============
-        [HttpGet("warehouse-items")]
-        public async Task<IActionResult> GetWarehouseItems(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 10,
-            [FromQuery] System.DateTime? fromDate = null,
-            [FromQuery] System.DateTime? toDate = null)
-        {
-            var data = await _portalService.GetWarehouseItemsAsync(page, pageSize, fromDate, toDate);
-            if (data == null) return StatusCode(503, "Portal API is unavailable or returned no warehouse data.");
-            return Ok(data);
-        }
-
+        // ============== Storage / Warehouse Department (dashboard view "dept-storage") ==============
         [HttpGet("warehouse-kpis")]
         public async Task<IActionResult> GetWarehouseKpis()
         {

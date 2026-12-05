@@ -705,6 +705,9 @@ function applyLanguage(lang) {
         } else if (window.currentView === 'dept-fleet') {
             deptNameAr = 'ادارة الاسطول';
             deptNameEn = 'Fleet Department';
+        } else if (window.currentView === 'dept-storage') {
+            deptNameAr = 'إدارة التخزين';
+            deptNameEn = 'Storage Department';
         } else if (window.currentView === 'dept-support') {
             deptNameAr = 'ادارة خدمات الدعم (الموارد البشرية، تقنية المعلومات، المشتريات وخدمات الدعم )';
             deptNameEn = 'Support Services Department (HR, IT, Procurement & Support)';

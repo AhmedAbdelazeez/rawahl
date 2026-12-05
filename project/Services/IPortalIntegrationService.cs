@@ -40,8 +40,7 @@ namespace project.Services
         Task<System.Text.Json.JsonElement?> GetMaintenanceWorkOrdersPagedAsync(int page, int pageSize, System.DateTime? fromDate, System.DateTime? toDate);
         Task<System.Text.Json.JsonElement?> UploadMaintenanceExcelAsync(Microsoft.AspNetCore.Http.IFormFile file, string branchName);
 
-        // Storage / Warehouse Department: paginated + date-filtered inventory list, KPIs, and Excel bulk-upload
-        Task<System.Text.Json.JsonElement?> GetWarehouseItemsAsync(int page, int pageSize, System.DateTime? fromDate, System.DateTime? toDate);
+        // Storage / Warehouse Department: KPIs (AX month-end stock value) and Excel bulk-upload
         Task<System.Text.Json.JsonElement?> GetWarehouseKpisAsync();
         Task<System.Text.Json.JsonElement?> UploadWarehouseExcelAsync(Microsoft.AspNetCore.Http.IFormFile file);
     }
