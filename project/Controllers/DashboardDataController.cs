@@ -256,27 +256,25 @@ namespace project.Controllers
             return Ok(data);
         }
 
-        // ============== Maintenance Department landing page ==============
-        [HttpGet("maintenance-workorders")]
-        public async Task<IActionResult> GetMaintenanceWorkOrders(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 10,
-            [FromQuery] System.DateTime? fromDate = null,
-            [FromQuery] System.DateTime? toDate = null)
+        // ============== Maintenance Department (dashboard view "dept-maintenance") ==============
+        // Rawahel's "Maintenance: parts and materials" workbook, computed by the ERP from the AX parts
+        // journal and passed through as-is.
+        [HttpGet("maintenance-parts-kpis")]
+        public async Task<IActionResult> GetMaintenancePartsKpis()
         {
-            var data = await _portalService.GetMaintenanceWorkOrdersPagedAsync(page, pageSize, fromDate, toDate);
-            if (data == null) return StatusCode(503, "Portal API is unavailable or returned no maintenance data.");
+            var data = await _portalService.GetMaintenancePartsKpisAsync();
+            if (data == null) return StatusCode(503, "Portal API is unavailable or returned no maintenance parts KPIs.");
             return Ok(data);
         }
 
         [HttpPost("maintenance-upload")]
-        public async Task<IActionResult> UploadMaintenanceExcel(Microsoft.AspNetCore.Http.IFormFile file, [FromQuery] string branchName = "الورشة المركزية")
+        public async Task<IActionResult> UploadMaintenanceExcel(Microsoft.AspNetCore.Http.IFormFile file)
         {
             if (file == null || file.Length == 0) return BadRequest("No file uploaded.");
             if (!IsXlsxFile(file))
                 return BadRequest("Only .xlsx or .xls files are supported.");
 
-            var data = await _portalService.UploadMaintenanceExcelAsync(file, branchName);
+            var data = await _portalService.UploadMaintenanceExcelAsync(file);
             if (data == null) return StatusCode(503, "Portal API is unavailable or the upload failed.");
             return Ok(data);
         }

@@ -36,9 +36,9 @@ namespace project.Services
         // Fleet Department: 5 new indicators (Total Capacity, Avg Age, Modernization Rate, Bus Type Variety, Avg Capacity/Bus)
         Task<System.Text.Json.JsonElement?> GetFleetIndicatorsAsync();
 
-        // Maintenance Department: paginated + date-filtered work order list, and Excel bulk-upload
-        Task<System.Text.Json.JsonElement?> GetMaintenanceWorkOrdersPagedAsync(int page, int pageSize, System.DateTime? fromDate, System.DateTime? toDate);
-        Task<System.Text.Json.JsonElement?> UploadMaintenanceExcelAsync(Microsoft.AspNetCore.Http.IFormFile file, string branchName);
+        // Maintenance Department: KPIs from the AX parts journal, and its Excel bulk-upload
+        Task<System.Text.Json.JsonElement?> GetMaintenancePartsKpisAsync();
+        Task<System.Text.Json.JsonElement?> UploadMaintenanceExcelAsync(Microsoft.AspNetCore.Http.IFormFile file);
 
         // Storage / Warehouse Department: KPIs (AX month-end stock value) and Excel bulk-upload
         Task<System.Text.Json.JsonElement?> GetWarehouseKpisAsync();

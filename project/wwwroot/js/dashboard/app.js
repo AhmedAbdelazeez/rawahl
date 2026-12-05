@@ -277,7 +277,7 @@ const sectorMapping = {
     'dept-sales': ['sales-active-customers', 'sales-new-customers', 'sales-top-segment', 'sales-fleet-buses', 'sales-fleet-seats', 'sales-requested', 'sales-scheduled', 'sales-coverage', 'sales-utilization'],
     'dept-fleet': ['fleet-bus-row-1', 'fleet-bus-row-2', 'fleet-bus-row-3', 'fleet-bus-status', 'fleet-bus-class', 'fleet-bus-models', 'fleet-bus-types', 'fleet-svc-row-1', 'fleet-svc-row-2', 'fleet-svc-status', 'fleet-svc-class', 'fleet-svc-models', 'fleet-svc-types'],
     'dept-storage': ['wh-row-value', 'wh-row-groups', 'wh-row-lines', 'wh-groups', 'wh-item-groups', 'wh-trend'],
-    'dept-maintenance': ['dm-total', 'dm-completed', 'dm-mttr', 'dm-waiting-parts', 'dm-in-progress', 'dm-backlog', 'dm-vehicles', 'dm-technicians', 'dm-workorders'],
+    'dept-maintenance': ['mt-row-spend', 'mt-row-types', 'mt-row-coverage', 'mt-categories', 'mt-systems', 'mt-item-groups', 'mt-monthly', 'mt-top-buses'],
     'dept-hr': ['hr-row-people', 'hr-row-tenure', 'hr-row-structure', 'hr-nationality', 'hr-groups', 'hr-age', 'hr-departments'],
     'dept-it': ['it-autom', 'it-uptime', 'it-ticket-time', 'it-incidents', 'it-satisfaction', 'it-backup', 'it-projects'],
     'dept-procurement': ['proc-cycle', 'proc-savings', 'proc-supplier', 'proc-budget', 'proc-spare-parts', 'proc-inventory', 'proc-contracts'],
@@ -621,7 +621,7 @@ function showView(viewName, isPopState) {
         if (viewProjectMakkahTour) viewProjectMakkahTour.classList.remove('hidden');
         document.getElementById('header-main-title').innerText = isEn ? 'Makkah Tour Project Details' : 'مشروع جولة مكة - التفاصيل';
         setTimeout(() => { if (window.initMakkahTourCharts) window.initMakkahTourCharts(); }, 100);
-    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage') {
+    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage' || viewName === 'dept-maintenance') {
         viewKpiDashboard.classList.remove('hidden');
         applyKpiFilters(viewName);
 
@@ -879,8 +879,8 @@ function applyKpiFilters(viewName) {
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-maintenance') {
                 badge = isEn ? 'Maintenance Department' : 'إدارة الصيانة';
-                title = isEn ? 'Maintenance Department - Operational Analysis' : 'إدارة الصيانة - التحليل التشغيلي';
-                desc = isEn ? 'Monitoring internal work orders, repair time, technician load, and maintenance backlog.' : 'أوامر العمل الداخلية، زمن الإصلاح، الفنيون المشاركون، ونسبة الأعمال المتراكمة.';
+                title = isEn ? 'Maintenance Department - Parts and Materials' : 'إدارة الصيانة - قطع الغيار والمواد';
+                desc = isEn ? 'Workshop spend on spare parts and materials by work order, maintenance type, vehicle system and bus, from the AX parts journal.' : 'مصروف الورشة على قطع الغيار والمواد حسب أمر العمل ونوع الصيانة ونظام المركبة والحافلة، من يومية AX.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-hr') {

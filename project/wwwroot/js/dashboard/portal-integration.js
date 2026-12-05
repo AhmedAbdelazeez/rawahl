@@ -57,6 +57,7 @@
     let maintenanceKpiData = null;
     let fleetIndicatorsData = null;
     let warehouseKpiData = null;
+    let maintenancePartsData = null;
     let salesKpiData = null;
     let isLoading = false;
     let lastError = null;
@@ -83,7 +84,7 @@
         showLoadingStates();
 
         try {
-            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis] = await Promise.all([
+            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis, maintenanceParts] = await Promise.all([
                 fetchJson('summary'),
                 fetchJson('kpis'),
                 fetchJson('project-kpis'),
@@ -101,7 +102,8 @@
                 fetchJson('maintenance-kpis'),
                 fetchJson('fleet-indicators').catch(() => null),
                 fetchJson('sales-kpis').catch(() => null),
-                fetchJson('warehouse-kpis').catch(() => null)
+                fetchJson('warehouse-kpis').catch(() => null),
+                fetchJson('maintenance-parts-kpis').catch(() => null)
             ]);
             portalData = summary;
             kpiData = kpis;
@@ -120,6 +122,7 @@
             maintenanceKpiData = maintenanceKpis;
             fleetIndicatorsData = fleetIndicators;
             warehouseKpiData = warehouseKpis;
+            maintenancePartsData = maintenanceParts;
             salesKpiData = salesKpis;
 
             renderAll();
@@ -638,117 +641,144 @@
         }
     }
 
-    // Maintenance Department's own 6 KPI cards (dm-* ids) - reuses the same maintenanceKpiData
-    // already fetched for the Fleet department's MTTR/parts-cost cards above, no extra API call.
-    // Eight indicators, all from the ERP's approved "Internal work orders" sheet.
+    // ───────── Maintenance: Rawahel's "Maintenance: parts and materials" workbook ─────────
+    let maintenanceMonthlyChart = null;
+
     function renderMaintenanceDeptKpis() {
-        if (!maintenanceKpiData) return;
-        const m = maintenanceKpiData;
+        if (!maintenancePartsData) return;
+        const m = maintenancePartsData;
         const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => v == null ? '--' : formatNumber(Math.round(v));
+        const share = v => (Number(v) || 0).toFixed(1) + '%';
+        const day = s => s ? new Date(s).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        const monthName = (y, mo) => new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+        const set = (id, v, sub) => { setTextIfExists('val-' + id, v); if (sub !== undefined) setTextIfExists('sub-' + id, sub); };
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No parts lines yet. Upload the AX maintenance parts journal in the ERP.' : 'لا توجد سطور بعد. ارفع يومية قطع الغيار والمواد من AX في نظام ERP.') + '</span>';
 
-        setTextIfExists('val-dm-total', formatNumber(m.totalWorkOrders ?? 0));
+        const period = m.firstDate ? `${day(m.firstDate)} - ${day(m.lastDate)}` : '';
+        document.querySelectorAll('.maint-period').forEach(el => { el.textContent = period ? `(${period})` : ''; });
 
-        setTextIfExists('val-dm-completed', formatNumber(m.completedWorkOrders ?? 0));
-        setTextIfExists('val-dm-completion-rate', (m.completionRatePercent ?? 0).toFixed(1) + '%');
-        updateKpiFlagElement('flag-dm-completion', m.completionRatePercent, 90);
+        // Row 1: spend and work orders
+        set('mt-spend', num(m.totalSpend));
+        set('mt-work-orders', num(m.workOrders));
+        set('mt-per-order', num(m.spendPerWorkOrder));
+        set('mt-spend-previous', num(m.spendPreviousYear));
+        setTextIfExists('lbl-mt-spend-previous', isEn ? `Spend ${m.previousYear}` : `مصروف ${m.previousYear}`);
+        set('mt-spend-current', num(m.spendCurrentYear), m.lastDate ? (isEn ? 'to ' : 'حتى ') + day(m.lastDate) : '');
+        setTextIfExists('lbl-mt-spend-current', isEn ? `Spend ${m.currentYear}` : `مصروف ${m.currentYear}`);
+        const change = m.changeVsSamePeriodPercent;
+        set('mt-change', change == null ? '--' : (change > 0 ? '+' : '') + Number(change).toFixed(1) + '%',
+            m.previousYear ? (isEn ? `vs Jan-${monthName(m.previousYear, m.comparedThroughMonth)}` : `مقارنة بيناير - ${monthName(m.previousYear, m.comparedThroughMonth)}`) : '');
+        const changeEl = document.getElementById('val-mt-change');
+        // Lower spend is the good direction for a cost.
+        if (changeEl) changeEl.style.color = change == null || change === 0 ? '' : (change < 0 ? '#047857' : '#be123c');
 
-        setTextIfExists('val-dm-mttr', (m.meanTimeToRepairHours ?? 0).toFixed(1) + (isEn ? ' hrs' : ' ساعة'));
-        updateKpiFlagElementInverse('flag-dm-mttr', m.meanTimeToRepairHours, 3.0);
+        // Row 2: maintenance types
+        set('mt-emergency', share(m.emergencySharePercent), isEn ? 'of spend' : 'من المصروف');
+        set('mt-periodic', share(m.periodicSharePercent), isEn ? 'of spend' : 'من المصروف');
+        set('mt-accidents', num(m.accidentRepairs));
+        set('mt-tyres', num(m.tyres));
+        set('mt-batteries', num(m.batteries));
+        set('mt-renewal', num(m.renewal));
 
-        setTextIfExists('val-dm-waiting-parts', formatNumber(m.waitingPartsCount ?? 0));
-        setTextIfExists('val-dm-in-progress', formatNumber(m.inProgressCount ?? 0));
+        // Row 3: buses and lines
+        set('mt-buses', num(m.busesServiced), isEn ? 'from the fleet register' : 'من سجل الحافلات');
+        set('mt-per-bus', num(m.spendPerBus));
+        set('mt-lines', num(m.itemLines));
+        set('mt-returned', num(m.returnedToWarehouse));
+        set('mt-no-cost', num(m.linesWithoutCost));
+        set('mt-items', num(m.distinctItems));
 
-        setTextIfExists('val-dm-backlog', (m.maintenanceBacklogRate ?? 0).toFixed(1) + '%');
-        updateKpiFlagElementInverse('flag-dm-backlog', m.maintenanceBacklogRate, 10);
-
-        setTextIfExists('val-dm-vehicles', formatNumber(m.vehiclesServicedCount ?? 0));
-        setTextIfExists('val-dm-technicians', formatNumber(m.activeTechniciansCount ?? 0));
-
-        const container = document.getElementById('dm-top-breakdowns');
-        if (container) {
-            const items = m.topFrequentBreakdowns || [];
-            if (items.length === 0) {
-                container.innerHTML = '<span class="text-xs text-slate-400 font-bold">لا توجد أوامر عمل بعد. ارفع نموذج أوامر العمل الداخلية في نظام ERP.</span>';
-            } else {
-                container.innerHTML = items.map(bus =>
-                    `<div class="flex justify-between items-center bg-slate-50 rounded-lg px-3 py-2">
-                        <span class="text-xs font-bold text-slate-700">${bus.busNumber || bus.vehiclePlate}</span>
-                        <span class="text-xs font-black text-[#b0841a]">${bus.breakdownCount} ${isEn ? 'work orders' : 'أمر عمل'}</span>
-                    </div>`
-                ).join('');
+        // Detail tables: category, vehicle system and item group (top five + Other)
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#94a3b8'];
+        const label = l => l === 'Other' ? (isEn ? 'Other' : 'أخرى') : l;
+        const split = (key, items) => {
+            items = items || [];
+            const positive = items.filter(i => i.spend > 0);
+            const canvas = document.getElementById('chart-' + key);
+            if (canvas && positive.length) {
+                renderDoughnut(canvas, 'chart-' + key, positive.map(i => label(i.label)), positive.map(i => Math.round(i.spend)), positive.map(i => palette[items.indexOf(i) % palette.length]));
             }
+            const list = document.getElementById(key + '-list');
+            if (list) {
+                list.innerHTML = items.length ? items.map((it, i) =>
+                    `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.spend)} <span class="text-slate-400">(${share(it.sharePercent)})</span></span>
+                    </div>`).join('') : empty;
+            }
+        };
+        split('mt-categories', m.categories);
+        split('mt-systems', m.vehicleSystems);
+        split('mt-item-groups', m.itemGroups);
+
+        // Spend and work orders by month
+        const months = m.months || [];
+        const body = document.getElementById('mt-month-rows');
+        if (body) {
+            body.innerHTML = months.length ? months.slice().reverse().map(x =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(monthName(x.year, x.month))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(x.spend)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.workOrders)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.lines)}</td>
+                </tr>`).join('') : `<tr><td colspan="4" class="py-3">${empty}</td></tr>`;
+        }
+        const canvas = document.getElementById('chart-mt-monthly');
+        if (canvas && window.Chart) {
+            const labels = months.map(x => monthName(x.year, x.month));
+            const spend = months.map(x => Math.round(x.spend));
+            const orders = months.map(x => x.workOrders);
+            if (maintenanceMonthlyChart) {
+                maintenanceMonthlyChart.data.labels = labels;
+                maintenanceMonthlyChart.data.datasets[0].data = spend;
+                maintenanceMonthlyChart.data.datasets[1].data = orders;
+                maintenanceMonthlyChart.update();
+            } else {
+                maintenanceMonthlyChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: isEn ? 'Spend (SAR)' : 'المصروف (ر.س)', data: spend, backgroundColor: '#b0841a', borderRadius: 3, yAxisID: 'y' },
+                            { label: isEn ? 'Work orders' : 'أوامر العمل', data: orders, type: 'line', borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3, pointRadius: 2, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } },
+                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Top ten buses by spend
+        const top = m.topBuses || [];
+        const topBody = document.getElementById('mt-top-bus-rows');
+        if (topBody) {
+            topBody.innerHTML = top.length ? top.map((b, i) =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 text-slate-400 font-bold">${i + 1}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${esc(b.bus)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${esc(b.busType || '—')}</td>
+                    <td class="py-1.5 px-2 font-black text-[#b0841a]">${num(b.spend)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(b.workOrders)}</td>
+                </tr>`).join('') : `<tr><td colspan="5" class="py-3">${empty}</td></tr>`;
         }
     }
 
-    // Maintenance work-orders table (paginated, date-filterable) - lives inside the same
-    // card-dm-workorders block that showView() moves into the sector grid alongside the KPI cards.
-    const maintWorkOrdersState = { page: 1, pageSize: 10, fromDate: '', toDate: '' };
-    const maintStatusLabels = ['معلق', 'قيد التحليل', 'بانتظار قطع الغيار', 'مكتمل'];
-
-    function loadMaintenanceWorkOrders() {
-        const body = document.getElementById('dm-wo-table-body');
-        if (!body) return;
-
-        let url = '/api/dashboard-data/maintenance-workorders?page=' + maintWorkOrdersState.page + '&pageSize=' + maintWorkOrdersState.pageSize;
-        if (maintWorkOrdersState.fromDate) url += '&fromDate=' + maintWorkOrdersState.fromDate;
-        if (maintWorkOrdersState.toDate) url += '&toDate=' + maintWorkOrdersState.toDate;
-
-        fetch(url)
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-                if (!data || !data.items || data.items.length === 0) {
-                    body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">لا توجد بيانات</td></tr>';
-                    setTextIfExists('dm-wo-page-info', '0 من 0');
-                    return;
-                }
-                body.innerHTML = data.items.map(o =>
-                    `<tr class="border-t border-slate-100">
-                        <td class="p-3 font-bold">${o.workOrderNumber || '--'}</td>
-                        <td class="p-3">${o.busNumber || o.vehiclePlate || '--'}</td>
-                        <td class="p-3">${o.date ? new Date(o.date).toLocaleDateString('ar-SA') : '--'}</td>
-                        <td class="p-3">${o.odometer ?? '--'}</td>
-                        <td class="p-3">${o.breakdownDescription || '--'}</td>
-                        <td class="p-3">${[o.technicianName, o.technicianName2, o.technicianName3, o.technicianName4].filter(Boolean).join('، ') || '--'}</td>
-                        <td class="p-3">${maintStatusLabels[o.status] || '--'}</td>
-                    </tr>`
-                ).join('');
-                setTextIfExists('dm-wo-page-info', 'صفحة ' + data.page + ' من ' + (data.totalPages || 1) + ' (' + data.totalCount + ' سجل)');
-            })
-            .catch(e => console.error('Failed to load maintenance work orders', e));
-    }
-
-    function initMaintenanceWorkOrdersControls() {
-        const applyBtn = document.getElementById('dm-wo-filter-apply');
-        if (!applyBtn || applyBtn.dataset.wired) return; // guard against re-wiring on every renderAll
-        applyBtn.dataset.wired = 'true';
-
-        applyBtn.addEventListener('click', () => {
-            maintWorkOrdersState.fromDate = document.getElementById('dm-wo-from').value;
-            maintWorkOrdersState.toDate = document.getElementById('dm-wo-to').value;
-            maintWorkOrdersState.page = 1;
-            loadMaintenanceWorkOrders();
-        });
-        document.getElementById('dm-wo-filter-reset').addEventListener('click', () => {
-            document.getElementById('dm-wo-from').value = '';
-            document.getElementById('dm-wo-to').value = '';
-            maintWorkOrdersState.fromDate = '';
-            maintWorkOrdersState.toDate = '';
-            maintWorkOrdersState.page = 1;
-            loadMaintenanceWorkOrders();
-        });
-        document.getElementById('dm-wo-prev').addEventListener('click', () => {
-            if (maintWorkOrdersState.page > 1) { maintWorkOrdersState.page--; loadMaintenanceWorkOrders(); }
-        });
-        document.getElementById('dm-wo-next').addEventListener('click', () => {
-            maintWorkOrdersState.page++; loadMaintenanceWorkOrders();
-        });
-
-        loadMaintenanceWorkOrders();
-    }
-
-    // Rawahel's two Fleet workbooks (AX fixed-assets register): buses in three rows of six and
-    // service vehicles in two rows of six, each with its status, class/type, model-year and
-    // vehicle-type details. All values arrive computed from the ERP; this only formats them.
     const fleetModelCharts = {};
 
     function renderFleetIndicators() {
@@ -2822,12 +2852,10 @@
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             loadPortalData();
-            initMaintenanceWorkOrdersControls();
             startAutoRefresh();
         });
     } else {
         loadPortalData();
-        initMaintenanceWorkOrdersControls();
         startAutoRefresh();
     }
 

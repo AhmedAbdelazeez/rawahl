@@ -514,15 +514,11 @@ namespace project.Services
             return null;
         }
 
-        public async Task<System.Text.Json.JsonElement?> GetMaintenanceWorkOrdersPagedAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate)
+        public async Task<System.Text.Json.JsonElement?> GetMaintenancePartsKpisAsync()
         {
             try
             {
-                var url = $"api/maintenance/workorders/paged?page={page}&pageSize={pageSize}";
-                if (fromDate.HasValue) url += $"&fromDate={fromDate.Value:yyyy-MM-dd}";
-                if (toDate.HasValue) url += $"&toDate={toDate.Value:yyyy-MM-dd}";
-
-                var response = await _httpClient.GetAsync(url);
+                var response = await _httpClient.GetAsync("api/maintenance-parts/kpis");
                 if (response.IsSuccessStatusCode)
                 {
                     var json = await response.Content.ReadAsStringAsync();
@@ -531,14 +527,14 @@ namespace project.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching paginated Maintenance work orders from portal API.");
+                _logger.LogError(ex, "Error fetching Maintenance parts KPIs from portal API.");
             }
             return null;
         }
 
-        public async Task<System.Text.Json.JsonElement?> UploadMaintenanceExcelAsync(Microsoft.AspNetCore.Http.IFormFile file, string branchName)
+        public async Task<System.Text.Json.JsonElement?> UploadMaintenanceExcelAsync(Microsoft.AspNetCore.Http.IFormFile file)
         {
-            return await UploadFileAsync($"api/maintenance/bulk-upload?branchName={Uri.EscapeDataString(branchName)}", file, "Maintenance");
+            return await UploadFileAsync("api/maintenance-parts/bulk-upload", file, "Maintenance");
         }
 
         public async Task<System.Text.Json.JsonElement?> GetWarehouseKpisAsync()
