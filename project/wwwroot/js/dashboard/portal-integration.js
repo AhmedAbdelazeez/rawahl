@@ -58,6 +58,7 @@
     let fleetIndicatorsData = null;
     let warehouseKpiData = null;
     let maintenancePartsData = null;
+    let umrahKpiData = null;
     let salesKpiData = null;
     let isLoading = false;
     let lastError = null;
@@ -84,7 +85,7 @@
         showLoadingStates();
 
         try {
-            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis, maintenanceParts] = await Promise.all([
+            const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis, maintenanceParts, umrahKpis] = await Promise.all([
                 fetchJson('summary'),
                 fetchJson('kpis'),
                 fetchJson('project-kpis'),
@@ -103,7 +104,8 @@
                 fetchJson('fleet-indicators').catch(() => null),
                 fetchJson('sales-kpis').catch(() => null),
                 fetchJson('warehouse-kpis').catch(() => null),
-                fetchJson('maintenance-parts-kpis').catch(() => null)
+                fetchJson('maintenance-parts-kpis').catch(() => null),
+                fetchJson('umrah-kpis').catch(() => null)
             ]);
             portalData = summary;
             kpiData = kpis;
@@ -123,6 +125,7 @@
             fleetIndicatorsData = fleetIndicators;
             warehouseKpiData = warehouseKpis;
             maintenancePartsData = maintenanceParts;
+            umrahKpiData = umrahKpis;
             salesKpiData = salesKpis;
 
             renderAll();
@@ -179,6 +182,7 @@
         safeRender('renderFleetIndicators', renderFleetIndicators);
         safeRender('renderWarehouseKpis', renderWarehouseKpis);
         safeRender('renderSalesKpis', renderSalesKpis);
+        safeRender('renderUmrahKpis', renderUmrahKpis);
         safeRender('renderMaintenanceDeptKpis', renderMaintenanceDeptKpis);
     }
 
@@ -1035,6 +1039,166 @@
                     }
                 });
             }
+        }
+    }
+
+    // ───────── Umrah: Rawahel's two Umrah-portal workbooks (pilgrims, vouchers) ─────────
+    const umrahCharts = {};
+
+    function renderUmrahKpis() {
+        if (!umrahKpiData) return;
+        const P = umrahKpiData.pilgrims || {};
+        const V = umrahKpiData.vouchers || {};
+        const isEn = document.documentElement.lang === 'en';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => v == null ? '--' : formatNumber(Math.round(v));
+        const dec = v => v == null ? '--' : Number(v).toFixed(1);
+        const pct = v => v == null ? '--' : Number(v).toFixed(1) + '%';
+        const day = d => d ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        const monthName = (y, mo) => new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+        const set = (id, v, sub) => { setTextIfExists('val-' + id, v); if (sub !== undefined) setTextIfExists('sub-' + id, sub); };
+        const empty = msg => `<span class="text-xs text-slate-400 font-bold">${msg}</span>`;
+        const noPilgrims = isEn ? 'No pilgrims yet. Upload the Umrah portal pilgrims report in the ERP.' : 'لا توجد بيانات بعد. ارفع تقرير المعتمرين من منصة العمرة في نظام ERP.';
+        const noVouchers = isEn ? 'No vouchers yet. Upload the Umrah portal vouchers report in the ERP.' : 'لا توجد بيانات بعد. ارفع تقرير الفواتير من منصة العمرة في نظام ERP.';
+        const range = (a, b) => a ? `(${day(a)} - ${day(b)})` : '';
+        document.querySelectorAll('.umrah-pilgrims-period').forEach(el => { el.textContent = range(P.firstEntry, P.lastEntry); });
+        document.querySelectorAll('.umrah-vouchers-period').forEach(el => { el.textContent = range(V.firstIssue, V.lastIssue); });
+
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#94a3b8', '#ef4444'];
+        const labels = {
+            'Exited': ['Exited', 'خرج من المملكة'], 'In Kingdom': ['In Kingdom', 'داخل المملكة'], 'Visa printed': ['Visa printed', 'تم طباعة التأشيرة'],
+            'No visa': ['No visa', 'لم تصدر التأشيرة'], 'Male': ['Male', 'ذكور'], 'Female': ['Female', 'إناث'], 'Other': ['Other', 'أخرى'],
+            'Visa fees': ['Visa fees', 'رسوم التأشيرة'], 'Hotels': ['Hotels', 'الفنادق'], 'Returned': ['Returned', 'المرتجع'],
+            'E-services': ['E-services', 'الخدمات الإلكترونية'], 'Transport': ['Transport', 'النقل'], 'Insurance': ['Insurance', 'التأمين']
+        };
+        const label = l => labels[l] ? labels[l][isEn ? 0 : 1] : l;
+        // value: the item's figure (count or amount); the chart takes only positive slices.
+        const split = (key, items, value, noData) => {
+            items = items || [];
+            const positive = items.filter(i => value(i) > 0);
+            const canvas = document.getElementById('chart-' + key);
+            if (canvas && positive.length) {
+                renderDoughnut(canvas, 'chart-' + key, positive.map(i => label(i.label)), positive.map(i => Math.round(value(i))), positive.map(i => palette[items.indexOf(i) % palette.length]));
+            }
+            const list = document.getElementById(key + '-list');
+            if (list) {
+                list.innerHTML = items.length ? items.map((it, i) =>
+                    `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(value(it))} <span class="text-slate-400">(${pct(it.sharePercent)})</span></span>
+                    </div>`).join('') : empty(noData);
+            }
+        };
+        const chart = (key, labelsArr, datasets, twoAxes) => {
+            const canvas = document.getElementById('chart-' + key);
+            if (!canvas || !window.Chart) return;
+            if (umrahCharts[key]) {
+                umrahCharts[key].data.labels = labelsArr;
+                datasets.forEach((d, i) => { umrahCharts[key].data.datasets[i].data = d.data; });
+                umrahCharts[key].update();
+                return;
+            }
+            const scales = {
+                x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } }
+            };
+            if (twoAxes) scales.y1 = { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } };
+            umrahCharts[key] = new Chart(canvas, {
+                type: 'bar',
+                data: { labels: labelsArr, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
+                    },
+                    scales
+                }
+            });
+        };
+
+        // ── Pilgrims ──
+        if (P.hasData) {
+            set('up-pilgrims', num(P.pilgrims));
+            set('up-entered', num(P.entered));
+            set('up-exited', num(P.exited));
+            set('up-in-kingdom', num(P.inKingdomNow));
+            set('up-arrival-rate', pct(P.arrivalRatePercent), isEn ? 'entered / pilgrims' : 'الداخلون ÷ المعتمرين');
+            set('up-avg-stay', dec(P.averageStayDays));
+            set('up-no-visa', num(P.visaNotIssued));
+            set('up-rejected', num(P.visaRejected));
+            set('up-absent', num(P.absentReported));
+            set('up-exceeded', num(P.exceededProgramme));
+            set('up-female', pct(P.femaleSharePercent));
+            set('up-nationalities', num(P.nationalities));
+            set('up-agents', num(P.agents));
+            set('up-groups', num(P.groups));
+            set('up-group-size', dec(P.averageGroupSize), isEn ? 'pilgrims per group' : 'معتمر لكل مجموعة');
+            set('up-programme', dec(P.averageProgrammeDays));
+            set('up-land', num(P.landArrivals));
+            set('up-deaths', num(P.deaths));
+        }
+        split('up-status-split', P.statuses, i => i.count, noPilgrims);
+        split('up-gender-split', P.genders, i => i.count, noPilgrims);
+        split('up-nationality-split', P.topNationalities, i => i.count, noPilgrims);
+        const pm = P.months || [];
+        const pBody = document.getElementById('up-month-rows');
+        if (pBody) {
+            pBody.innerHTML = pm.length ? pm.slice().reverse().map(x =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(monthName(x.year, x.month))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(x.entries)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.exits)}</td>
+                </tr>`).join('') : `<tr><td colspan="3" class="py-3">${empty(noPilgrims)}</td></tr>`;
+        }
+        if (pm.length) {
+            chart('up-monthly', pm.map(x => monthName(x.year, x.month)), [
+                { label: isEn ? 'Entries' : 'الدخول', data: pm.map(x => x.entries), backgroundColor: '#b0841a', borderRadius: 3 },
+                { label: isEn ? 'Exits' : 'الخروج', data: pm.map(x => x.exits), backgroundColor: '#3b82f6', borderRadius: 3 }
+            ], false);
+        }
+
+        // ── Vouchers ──
+        if (V.hasData) {
+            set('uv-total', num(V.totalAmount));
+            set('uv-vouchers', num(V.vouchers));
+            set('uv-pilgrims', num(V.pilgrims));
+            set('uv-per-pilgrim', num(V.amountPerPilgrim));
+            set('uv-group-size', dec(V.averageGroupSize), isEn ? 'pilgrims per voucher' : 'معتمر لكل فاتورة');
+            set('uv-programme', dec(V.averageProgrammeDays));
+            set('uv-visa', num(V.visaFees));
+            set('uv-hotels', num(V.hotels));
+            set('uv-transport', num(V.transport));
+            set('uv-returned', num(V.returnedToUmrahCompany));
+            set('uv-return-margin', pct(V.returnMarginPercent), isEn ? 'of the total amount' : 'من المبلغ الإجمالي');
+            set('uv-agents', num(V.agents));
+            set('uv-insurance', num(V.insurance));
+            set('uv-eservices', num(V.eServices));
+            set('uv-ground', num(V.groundServices));
+            set('uv-makkah', num(V.makkahHotels));
+            set('uv-madinah', num(V.madinahHotels));
+            set('uv-sub-agents', num(V.subAgents));
+        }
+        split('uv-component-split', V.components, i => i.amount, noVouchers);
+        split('uv-agent-split', V.topAgents, i => i.amount, noVouchers);
+        const vm = V.months || [];
+        const vBody = document.getElementById('uv-month-rows');
+        if (vBody) {
+            vBody.innerHTML = vm.length ? vm.slice().reverse().map(x =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(monthName(x.year, x.month))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(x.amount)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.pilgrims)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.vouchers)}</td>
+                </tr>`).join('') : `<tr><td colspan="4" class="py-3">${empty(noVouchers)}</td></tr>`;
+        }
+        if (vm.length) {
+            chart('uv-monthly', vm.map(x => monthName(x.year, x.month)), [
+                { label: isEn ? 'Amount (SAR)' : 'المبلغ (ر.س)', data: vm.map(x => Math.round(x.amount)), backgroundColor: '#b0841a', borderRadius: 3, yAxisID: 'y' },
+                { label: isEn ? 'Pilgrims' : 'المعتمرون', data: vm.map(x => x.pilgrims), type: 'line', borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3, pointRadius: 2, yAxisID: 'y1' }
+            ], true);
         }
     }
 

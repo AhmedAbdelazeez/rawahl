@@ -279,6 +279,15 @@ namespace project.Controllers
             return Ok(data);
         }
 
+        // ============== Umrah Department (dashboard view "dept-umrah") ==============
+        [HttpGet("umrah-kpis")]
+        public async Task<IActionResult> GetUmrahKpis()
+        {
+            var data = await _portalService.GetUmrahKpisAsync();
+            if (data == null) return StatusCode(503, "Portal API is unavailable or returned no Umrah KPI data.");
+            return Ok(data);
+        }
+
         // ============== Storage / Warehouse Department (dashboard view "dept-storage") ==============
         [HttpGet("warehouse-kpis")]
         public async Task<IActionResult> GetWarehouseKpis()

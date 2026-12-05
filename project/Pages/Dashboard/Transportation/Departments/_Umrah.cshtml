@@ -1,0 +1,181 @@
+@model project.Pages.IndexModel
+
+@* Umrah Department - Rawahel's two Umrah KPI workbooks from the Umrah portal: "Umrah: Pilgrims" and
+   "Umrah: Vouchers", eighteen indicators each in the workbooks' own three rows of six, followed by
+   the detail tables behind their charts. Every figure is computed by the ERP (/api/umrah/kpis) the
+   way the workbooks compute it. *@
+@{
+    var sections = new[]
+    {
+        new
+        {
+            Period = "umrah-pilgrims-period",
+            Rows = new[]
+            {
+                new { Id = "up-row-arrivals", Title = "المعتمرون: الدخول والخروج", Icon = "fa-plane-arrival", Tiles = new[]
+                {
+                    ("up-pilgrims", "المعتمرون"), ("up-entered", "دخلوا المملكة"), ("up-exited", "خرجوا"),
+                    ("up-in-kingdom", "داخل المملكة الآن"), ("up-arrival-rate", "نسبة الوصول"), ("up-avg-stay", "متوسط الإقامة (يوم)")
+                } },
+                new { Id = "up-row-visas", Title = "المعتمرون: التأشيرات والحالات", Icon = "fa-passport", Tiles = new[]
+                {
+                    ("up-no-visa", "لم تصدر التأشيرة"), ("up-rejected", "تأشيرة مرفوضة"), ("up-absent", "متغيب مبلغ عنه"),
+                    ("up-exceeded", "تجاوز مدة البرنامج"), ("up-female", "نسبة الإناث"), ("up-nationalities", "الجنسيات")
+                } },
+                new { Id = "up-row-groups", Title = "المعتمرون: الوكلاء والمجموعات", Icon = "fa-people-group", Tiles = new[]
+                {
+                    ("up-agents", "الوكلاء"), ("up-groups", "المجموعات"), ("up-group-size", "متوسط حجم المجموعة"),
+                    ("up-programme", "متوسط مدة البرنامج (يوم)"), ("up-land", "الوصول البري"), ("up-deaths", "الوفيات")
+                } }
+            }
+        },
+        new
+        {
+            Period = "umrah-vouchers-period",
+            Rows = new[]
+            {
+                new { Id = "uv-row-totals", Title = "الفواتير: المبالغ والمعتمرون", Icon = "fa-file-invoice-dollar", Tiles = new[]
+                {
+                    ("uv-total", "المبلغ الإجمالي (ر.س)"), ("uv-vouchers", "الفواتير"), ("uv-pilgrims", "المعتمرون"),
+                    ("uv-per-pilgrim", "المبلغ لكل معتمر (ر.س)"), ("uv-group-size", "متوسط حجم المجموعة"), ("uv-programme", "متوسط مدة البرنامج (يوم)")
+                } },
+                new { Id = "uv-row-services", Title = "الفواتير: التأشيرة والفنادق والنقل", Icon = "fa-hotel", Tiles = new[]
+                {
+                    ("uv-visa", "رسوم التأشيرة (ر.س)"), ("uv-hotels", "الفنادق (ر.س)"), ("uv-transport", "النقل (ر.س)"),
+                    ("uv-returned", "المرتجع لشركة العمرة (ر.س)"), ("uv-return-margin", "نسبة المرتجع"), ("uv-agents", "الوكلاء")
+                } },
+                new { Id = "uv-row-other", Title = "الفواتير: التأمين والخدمات", Icon = "fa-shield-halved", Tiles = new[]
+                {
+                    ("uv-insurance", "التأمين (ر.س)"), ("uv-eservices", "رسوم الخدمات الإلكترونية (ر.س)"), ("uv-ground", "الخدمات الأرضية (ر.س)"),
+                    ("uv-makkah", "فنادق مكة (ر.س)"), ("uv-madinah", "فنادق المدينة (ر.س)"), ("uv-sub-agents", "الوكلاء الفرعيون")
+                } }
+            }
+        }
+    };
+    var pilgrimSplits = new[]
+    {
+        ("up-status-split", "المعتمرون حسب الحالة", "fa-list-check"),
+        ("up-gender-split", "المعتمرون حسب النوع", "fa-venus-mars"),
+        ("up-nationality-split", "المعتمرون حسب الجنسية", "fa-earth-asia")
+    };
+    var voucherSplits = new[]
+    {
+        ("uv-component-split", "المبلغ حسب البند", "fa-layer-group"),
+        ("uv-agent-split", "المبلغ حسب الوكيل", "fa-user-tie")
+    };
+}
+
+@* Pilgrims workbook *@
+@foreach (var block in sections.Take(1))
+{
+    @foreach (var row in block.Rows)
+    {
+        <div id="card-@row.Id" class="col-span-full">
+            <div class="glass-card p-5 rounded-2xl">
+                <h3 class="text-sm font-black mb-3 text-slate-800">
+                    <i class="fa-solid @row.Icon text-[#b0841a]"></i> @row.Title
+                    <span class="@block.Period text-[10px] font-bold text-slate-400 ms-2"></span>
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    @foreach (var (id, label) in row.Tiles)
+                    {
+                        <div class="bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-h-[96px]">
+                            <span id="lbl-@id" class="text-[11px] font-black text-slate-600 leading-tight">@label</span>
+                            <span id="val-@id" class="text-2xl font-black text-slate-900 mt-2">--</span>
+                            <span id="sub-@id" class="text-[10px] font-bold text-slate-400 mt-1"></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@foreach (var (id, title, icon) in pilgrimSplits)
+{
+    <div id="card-@id">
+        <div class="glass-card p-5 rounded-2xl h-full">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid @icon text-[#b0841a]"></i> @title</h3>
+            <div class="relative h-44"><canvas id="chart-@id"></canvas></div>
+            <div id="@id-list" class="mt-3 space-y-1.5"></div>
+        </div>
+    </div>
+}
+
+<!-- Pilgrims: entries and exits by month (workbook table "Month") -->
+<div id="card-up-monthly" class="col-span-full">
+    <div class="glass-card p-5 rounded-2xl">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-chart-column text-[#b0841a]"></i> دخول وخروج المعتمرين شهرياً</h3>
+        <div class="relative h-64"><canvas id="chart-up-monthly"></canvas></div>
+        <div class="overflow-x-auto mt-4">
+            <table class="w-full text-xs text-start">
+                <thead>
+                    <tr class="text-slate-500 border-b border-slate-200">
+                        <th class="py-2 px-2 text-start">الشهر</th>
+                        <th class="py-2 px-2 text-start">الدخول</th>
+                        <th class="py-2 px-2 text-start">الخروج</th>
+                    </tr>
+                </thead>
+                <tbody id="up-month-rows"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Vouchers workbook *@
+@foreach (var block in sections.Skip(1))
+{
+    @foreach (var row in block.Rows)
+    {
+        <div id="card-@row.Id" class="col-span-full">
+            <div class="glass-card p-5 rounded-2xl">
+                <h3 class="text-sm font-black mb-3 text-slate-800">
+                    <i class="fa-solid @row.Icon text-[#b0841a]"></i> @row.Title
+                    <span class="@block.Period text-[10px] font-bold text-slate-400 ms-2"></span>
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    @foreach (var (id, label) in row.Tiles)
+                    {
+                        <div class="bg-slate-50 rounded-xl p-3 flex flex-col justify-between min-h-[96px]">
+                            <span id="lbl-@id" class="text-[11px] font-black text-slate-600 leading-tight">@label</span>
+                            <span id="val-@id" class="text-2xl font-black text-slate-900 mt-2">--</span>
+                            <span id="sub-@id" class="text-[10px] font-bold text-slate-400 mt-1"></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@foreach (var (id, title, icon) in voucherSplits)
+{
+    <div id="card-@id">
+        <div class="glass-card p-5 rounded-2xl h-full">
+            <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid @icon text-[#b0841a]"></i> @title</h3>
+            <div class="relative h-44"><canvas id="chart-@id"></canvas></div>
+            <div id="@id-list" class="mt-3 space-y-1.5"></div>
+        </div>
+    </div>
+}
+
+<!-- Vouchers: amount, pilgrims and vouchers by issue month (workbook table "Month") -->
+<div id="card-uv-monthly" class="col-span-full">
+    <div class="glass-card p-5 rounded-2xl">
+        <h3 class="text-sm font-black mb-3 text-slate-800"><i class="fa-solid fa-chart-line text-[#b0841a]"></i> الفواتير شهرياً</h3>
+        <div class="relative h-64"><canvas id="chart-uv-monthly"></canvas></div>
+        <div class="overflow-x-auto mt-4">
+            <table class="w-full text-xs text-start">
+                <thead>
+                    <tr class="text-slate-500 border-b border-slate-200">
+                        <th class="py-2 px-2 text-start">الشهر</th>
+                        <th class="py-2 px-2 text-start">المبلغ (ر.س)</th>
+                        <th class="py-2 px-2 text-start">المعتمرون</th>
+                        <th class="py-2 px-2 text-start">الفواتير</th>
+                    </tr>
+                </thead>
+                <tbody id="uv-month-rows"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

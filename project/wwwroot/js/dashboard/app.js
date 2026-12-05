@@ -274,6 +274,7 @@ const sectorMapping = {
     'dept-tourism': ['tourism-hotel-occupancy', 'tourism-cancel-rate', 'tourism-guest-rating', 'tourism-tours-completed', 'tourism-revpar', 'tourism-lead-time', 'tourism-active-guides'],
     'dept-ops': ['ops-row-volume', 'ops-row-fuel', 'ops-row-coverage', 'ops-status', 'ops-top-customers', 'ops-top-directions', 'ops-monthly'],
     'dept-commercial': ['customer-retention', 'new-contracts', 'contract-renewal-rate', 'contract-turnaround', 'legal-disputes', 'customer-acquisition-cost', 'contract-value-growth'],
+    'dept-umrah': ['up-row-arrivals', 'up-row-visas', 'up-row-groups', 'up-status-split', 'up-gender-split', 'up-nationality-split', 'up-monthly', 'uv-row-totals', 'uv-row-services', 'uv-row-other', 'uv-component-split', 'uv-agent-split', 'uv-monthly'],
     'dept-sales': ['sl-row-sales', 'sl-row-buses', 'sl-row-reach', 'sl-pool-split', 'sl-status-split', 'sl-customer-split', 'sl-monthly', 'sl-pool-years'],
     'dept-fleet': ['fleet-bus-row-1', 'fleet-bus-row-2', 'fleet-bus-row-3', 'fleet-bus-status', 'fleet-bus-class', 'fleet-bus-models', 'fleet-bus-types', 'fleet-svc-row-1', 'fleet-svc-row-2', 'fleet-svc-status', 'fleet-svc-class', 'fleet-svc-models', 'fleet-svc-types'],
     'dept-storage': ['wh-row-value', 'wh-row-groups', 'wh-row-lines', 'wh-groups', 'wh-item-groups', 'wh-trend'],
@@ -446,6 +447,7 @@ function showView(viewName, isPopState) {
         'dept-finance': 'finance',
         'dept-commercial': 'commercial',
         'dept-sales': 'sales',
+        'dept-umrah': 'umrah',
         'dept-ops': 'operations',
         'dept-fleet': 'fleet',
         'dept-maintenance': 'maintenance',
@@ -621,7 +623,7 @@ function showView(viewName, isPopState) {
         if (viewProjectMakkahTour) viewProjectMakkahTour.classList.remove('hidden');
         document.getElementById('header-main-title').innerText = isEn ? 'Makkah Tour Project Details' : 'مشروع جولة مكة - التفاصيل';
         setTimeout(() => { if (window.initMakkahTourCharts) window.initMakkahTourCharts(); }, 100);
-    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage' || viewName === 'dept-maintenance' || viewName === 'dept-sales') {
+    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage' || viewName === 'dept-maintenance' || viewName === 'dept-sales' || viewName === 'dept-umrah') {
         viewKpiDashboard.classList.remove('hidden');
         applyKpiFilters(viewName);
 
@@ -653,7 +655,7 @@ function applyKpiFilters(viewName) {
 
     let isService = viewName.startsWith('service-') || ['contracts', 'hajj', 'leasing'].includes(viewName);
     let isDept = viewName.startsWith('dept-');
-    let isTransportDept = ['contracts', 'hajj', 'leasing', 'dept-finance', 'dept-commercial', 'dept-sales', 'dept-ops', 'dept-hr', 'dept-it', 'dept-procurement', 'dept-hse', 'dept-strategy', 'dept-audit', 'dept-fleet', 'dept-maintenance', 'dept-storage', 'dept-tourism'].includes(viewName);
+    let isTransportDept = ['contracts', 'hajj', 'leasing', 'dept-finance', 'dept-commercial', 'dept-sales', 'dept-ops', 'dept-hr', 'dept-it', 'dept-procurement', 'dept-hse', 'dept-strategy', 'dept-audit', 'dept-fleet', 'dept-maintenance', 'dept-storage', 'dept-tourism', 'dept-umrah'].includes(viewName);
 
     sectorChartContainer.classList.remove('hidden');
     const execPanel = document.getElementById('executive-top-panel');
@@ -721,6 +723,7 @@ function applyKpiFilters(viewName) {
         else if (viewName === 'dept-ops') sectorTitle = isEn ? 'Operations Department' : 'ادارة العمليات';
         else if (viewName === 'dept-commercial') sectorTitle = isEn ? 'Commercial Department' : 'الادارة التجارية';
         else if (viewName === 'dept-sales') sectorTitle = isEn ? 'Sales Department' : 'إدارة المبيعات';
+        else if (viewName === 'dept-umrah') sectorTitle = isEn ? 'Umrah Department' : 'إدارة العمرة';
         else if (viewName === 'dept-fleet') sectorTitle = isEn ? 'Fleet Department' : 'ادارة الاسطول';
         else if (viewName === 'dept-storage') sectorTitle = isEn ? 'Storage Department' : 'إدارة التخزين';
         else if (viewName === 'dept-maintenance') sectorTitle = isEn ? 'Maintenance Department' : 'إدارة الصيانة';
@@ -851,6 +854,12 @@ function applyKpiFilters(viewName) {
                 badge = isEn ? 'Commercial Department' : 'الإدارة التجارية والعملاء';
                 title = isEn ? 'Commercial Department - Operational Analysis' : 'الادارة التجارية - التحليل التشغيلي';
                 desc = isEn ? 'Monitoring commercial performance, partner retention, NPS, and new contracts.' : 'متابعة الفرع التجاري ومبيعات وعقود النقل التخصصي ورضا العملاء NPS ونسب الاحتفاظ بالشركاء.';
+                backAction = deptBackAction;
+                backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
+            } else if (viewName === 'dept-umrah') {
+                badge = isEn ? 'Umrah Department' : 'إدارة العمرة';
+                title = isEn ? 'Umrah Department - Pilgrims and Vouchers' : 'إدارة العمرة - المعتمرون والفواتير';
+                desc = isEn ? 'Pilgrims entered, exited and in the Kingdom, visas and statuses, agents and groups, and voucher amounts by service, from the Umrah portal.' : 'المعتمرون الداخلون والخارجون والمتواجدون، التأشيرات والحالات، الوكلاء والمجموعات، ومبالغ الفواتير حسب الخدمة، من منصة العمرة.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-sales') {
@@ -1713,6 +1722,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     'dept-finance': 'finance',
                     'dept-commercial': 'commercial',
                     'dept-sales': 'sales',
+                    'dept-umrah': 'umrah',
                     'dept-ops': 'operations',
                     'dept-fleet': 'fleet',
                     'dept-maintenance': 'maintenance',

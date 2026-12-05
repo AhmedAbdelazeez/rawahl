@@ -555,6 +555,26 @@ namespace project.Services
             return null;
         }
 
+        // Umrah department: both Umrah-portal workbooks (pilgrims and vouchers), computed by
+        // NewFeature (UmrahController/UmrahService), passed through as raw JSON.
+        public async Task<System.Text.Json.JsonElement?> GetUmrahKpisAsync()
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync("api/umrah/kpis");
+                if (response.IsSuccessStatusCode)
+                {
+                    var json = await response.Content.ReadAsStringAsync();
+                    return System.Text.Json.JsonDocument.Parse(json).RootElement;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching Umrah KPIs from portal API.");
+            }
+            return null;
+        }
+
         public async Task<System.Text.Json.JsonElement?> UploadWarehouseExcelAsync(Microsoft.AspNetCore.Http.IFormFile file)
         {
             return await UploadFileAsync("api/warehouse/bulk-upload", file, "Warehouse");

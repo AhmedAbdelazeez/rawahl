@@ -708,6 +708,9 @@ function applyLanguage(lang) {
         } else if (window.currentView === 'dept-storage') {
             deptNameAr = 'إدارة التخزين';
             deptNameEn = 'Storage Department';
+        } else if (window.currentView === 'dept-umrah') {
+            deptNameAr = 'إدارة العمرة';
+            deptNameEn = 'Umrah Department';
         } else if (window.currentView === 'dept-support') {
             deptNameAr = 'ادارة خدمات الدعم (الموارد البشرية، تقنية المعلومات، المشتريات وخدمات الدعم )';
             deptNameEn = 'Support Services Department (HR, IT, Procurement & Support)';

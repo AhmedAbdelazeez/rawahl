@@ -42,6 +42,7 @@ namespace project.Services
 
         // Storage / Warehouse Department: KPIs (AX month-end stock value) and Excel bulk-upload
         Task<System.Text.Json.JsonElement?> GetWarehouseKpisAsync();
+        Task<System.Text.Json.JsonElement?> GetUmrahKpisAsync();
         Task<System.Text.Json.JsonElement?> UploadWarehouseExcelAsync(Microsoft.AspNetCore.Http.IFormFile file);
     }
 }
