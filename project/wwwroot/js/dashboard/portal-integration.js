@@ -1038,48 +1038,152 @@
         }
     }
 
-    // Sales Department: 9 simple indicators computed by NewFeature from the three Sales templates
-    // (customer roster, fleet capacity, daily operations). Only the scheduling coverage has a
-    // target (every requested bus scheduled); the rest are plain counts shown as they are.
+    // ───────── Sales: Rawahel's "Sales: rent orders" workbook ─────────
+    let salesMonthlyChart = null;
+
     function renderSalesKpis() {
         if (!salesKpiData) return;
-        const d = salesKpiData;
+        const s = salesKpiData;
         const isEn = document.documentElement.lang === 'en';
-        const num = v => (v === null || v === undefined) ? '--' : Number(v).toLocaleString('en-US');
-        const pctText = v => (v === null || v === undefined) ? '--' : Number(v).toFixed(1) + '%';
+        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const num = v => v == null ? '--' : formatNumber(Math.round(v));
+        const pct = v => v == null ? '--' : Number(v).toFixed(1) + '%';
+        const day = d => d ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        const monthName = (y, mo) => new Date(y, mo - 1, 1).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+        const set = (id, v, sub) => { setTextIfExists('val-' + id, v); if (sub !== undefined) setTextIfExists('sub-' + id, sub); };
+        const empty = '<span class="text-xs text-slate-400 font-bold">' +
+            (isEn ? 'No order lines yet. Upload the AX rent order lines in the ERP.' : 'لا توجد بنود بعد. ارفع بنود أوامر الإيجار من AX في نظام ERP.') + '</span>';
 
-        // Customer roster - latest fiscal year
-        setTextIfExists('val-sales-active-customers', d.hasCustomerData ? num(d.activeCustomers) : '--');
-        setTextIfExists('sub-sales-active-customers', d.hasCustomerData ? d.latestFiscalYear : '--');
-
-        const hasPrevious = d.hasCustomerData && d.newCustomers !== null && d.newCustomers !== undefined;
-        setTextIfExists('val-sales-new-customers', hasPrevious ? num(d.newCustomers) : '--');
-        setTextIfExists('sub-sales-new-customers', !d.hasCustomerData ? '--'
-            : hasPrevious
-                ? (isEn ? `Not on the previous year's list (${num(d.previousYearCustomers)} customers)` : `غير موجودين في السنة السابقة (${num(d.previousYearCustomers)} عميل)`)
-                : (isEn ? 'Needs two fiscal years uploaded' : 'يحتاج رفع سنتين ماليتين للمقارنة'));
-
-        setTextIfExists('val-sales-top-segment', d.hasCustomerData && d.topCustomerGroup ? d.topCustomerGroup : '--');
-        setTextIfExists('sub-sales-top-segment', d.hasCustomerData ? pctText(d.topCustomerGroupSharePercent) : '--');
-
-        // Fleet capacity - current snapshot
-        setTextIfExists('val-sales-fleet-buses', d.hasFleetData ? num(d.totalFleetBuses) : '--');
-        setTextIfExists('val-sales-fleet-seats', d.hasFleetData ? num(d.totalFleetSeats) : '--');
-
-        // Daily operations - latest execution date
-        const ops = d.hasDailyOperationsData;
-        setTextIfExists('val-sales-requested', ops ? num(d.latestRequestedBuses) : '--');
-        setTextIfExists('sub-sales-orders', ops ? num(d.latestOrdersCount) : '--');
-        setTextIfExists('sub-sales-ops-date', ops && d.latestOperationsDate
-            ? new Date(d.latestOperationsDate).toLocaleDateString('en-GB') : '--');
-        setTextIfExists('val-sales-scheduled', ops ? num(d.latestScheduledBuses) : '--');
-
-        setTextIfExists('val-sales-coverage', ops ? pctText(d.schedulingCoveragePercent) : '--');
-        if (ops && d.schedulingCoveragePercent !== null && d.schedulingCoveragePercent !== undefined) {
-            updateKpiFlagElement('flag-sales-coverage', d.schedulingCoveragePercent, 100);
+        const period = s.firstDate ? `${day(s.firstDate)} - ${day(s.lastDate)}` : '';
+        document.querySelectorAll('.sales-period').forEach(el => { el.textContent = period ? `(${period})` : ''; });
+        if (!s.hasData) {
+            ['sl-month-rows', 'sl-pool-year-rows'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = `<tr><td colspan="5" class="py-3">${empty}</td></tr>`; });
+            return;
         }
 
-        setTextIfExists('val-sales-utilization', ops && d.hasFleetData ? pctText(d.fleetUtilizationPercent) : '--');
+        const throughMonth = monthName(s.currentYear, s.comparedThroughMonth);
+        const sameMonths = isEn ? `Jan-${monthName(s.previousYear, s.comparedThroughMonth)}` : `يناير - ${monthName(s.previousYear, s.comparedThroughMonth)}`;
+
+        // Row 1: sales
+        setTextIfExists('lbl-sl-current', isEn ? `Sales ${s.currentYear} (SAR)` : `مبيعات ${s.currentYear} (ر.س)`);
+        set('sl-current', num(s.salesCurrentYear), (isEn ? 'to ' : 'حتى ') + day(s.lastDate));
+        setTextIfExists('lbl-sl-previous-period', isEn ? `Sales ${sameMonths}` : `مبيعات ${sameMonths}`);
+        set('sl-previous-period', num(s.salesPreviousSamePeriod));
+        const growth = s.growthPercent;
+        set('sl-growth', growth == null ? '--' : (growth > 0 ? '+' : '') + Number(growth).toFixed(1) + '%', isEn ? 'vs the same months' : 'مقارنة بنفس الأشهر');
+        const growthEl = document.getElementById('val-sl-growth');
+        if (growthEl) growthEl.style.color = growth == null || growth === 0 ? '' : (growth > 0 ? '#047857' : '#be123c');
+        setTextIfExists('lbl-sl-previous-year', isEn ? `Sales ${s.previousYear} full year` : `مبيعات ${s.previousYear} كاملة`);
+        set('sl-previous-year', num(s.salesPreviousYear));
+        setTextIfExists('lbl-sl-avg-month', isEn ? `Avg monthly sales ${s.currentYear}` : `متوسط المبيعات الشهري ${s.currentYear}`);
+        set('sl-avg-month', num(s.averageMonthlyCurrentYear), isEn ? `over ${s.comparedThroughMonth} months` : `على ${s.comparedThroughMonth} شهر`);
+        set('sl-invoiced', pct(s.invoicedSharePercent), isEn ? 'of all sales' : 'من إجمالي المبيعات');
+
+        // Row 2: buses and lines
+        set('sl-completed', num(s.completedBuses));
+        set('sl-ordered', num(s.busesOrdered));
+        set('sl-fulfilment', pct(s.fulfilmentRatePercent), isEn ? 'completed / ordered' : 'المنفذة ÷ المطلوبة');
+        set('sl-per-bus', num(s.salesPerCompletedBus));
+        set('sl-lines', num(s.orderLines));
+        set('sl-open-lines', num(s.openOrderLines), isEn ? 'open orders' : 'أوامر مفتوحة');
+
+        // Row 3: open orders and reach
+        set('sl-open-value', num(s.openOrderValue));
+        set('sl-customers', num(s.customers), isEn ? 'excluding internal' : 'بدون الداخلي');
+        set('sl-routes', num(s.routesSold));
+        set('sl-pools', num(s.salesPools));
+        set('sl-top-share', pct(s.topCustomerSharePercent), s.topCustomer || '');
+        set('sl-internal', num(s.internalLines));
+
+        // Detail tables: sales pool, line status, customer (top five + Other)
+        const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#94a3b8'];
+        const label = l => l === 'Other' ? (isEn ? 'Other' : 'أخرى')
+            : l === 'Invoiced' ? (isEn ? 'Invoiced' : 'مفوتر')
+            : l === 'Open order' ? (isEn ? 'Open order' : 'غير مفوتر') : l;
+        const split = (key, items) => {
+            items = items || [];
+            const positive = items.filter(i => i.sales > 0);
+            const canvas = document.getElementById('chart-' + key);
+            if (canvas && positive.length) {
+                renderDoughnut(canvas, 'chart-' + key, positive.map(i => label(i.label)), positive.map(i => Math.round(i.sales)), positive.map(i => palette[items.indexOf(i) % palette.length]));
+            }
+            const list = document.getElementById(key + '-list');
+            if (list) {
+                list.innerHTML = items.length ? items.map((it, i) =>
+                    `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
+                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.sales)} <span class="text-slate-400">(${pct(it.sharePercent)})</span></span>
+                    </div>`).join('') : empty;
+            }
+        };
+        split('sl-pool-split', s.pools);
+        split('sl-status-split', s.statuses);
+        split('sl-customer-split', s.topCustomers);
+
+        // Sales by month
+        const months = s.months || [];
+        const body = document.getElementById('sl-month-rows');
+        if (body) {
+            body.innerHTML = months.slice().reverse().map(x =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-bold text-slate-700">${esc(monthName(x.year, x.month))}</td>
+                    <td class="py-1.5 px-2 font-black text-slate-900">${num(x.sales)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.completedBuses)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(x.lines)}</td>
+                </tr>`).join('');
+        }
+        const canvas = document.getElementById('chart-sl-monthly');
+        if (canvas && window.Chart) {
+            const labels = months.map(x => monthName(x.year, x.month));
+            const sales = months.map(x => Math.round(x.sales));
+            const buses = months.map(x => Math.round(x.completedBuses));
+            if (salesMonthlyChart) {
+                salesMonthlyChart.data.labels = labels;
+                salesMonthlyChart.data.datasets[0].data = sales;
+                salesMonthlyChart.data.datasets[1].data = buses;
+                salesMonthlyChart.update();
+            } else {
+                salesMonthlyChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: isEn ? 'Sales (SAR)' : 'المبيعات (ر.س)', data: sales, backgroundColor: '#b0841a', borderRadius: 3, yAxisID: 'y' },
+                            { label: isEn ? 'Completed buses' : 'الحافلات المنفذة', data: buses, type: 'line', borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3, pointRadius: 2, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
+                        },
+                        scales: {
+                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } },
+                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Sales pool by year
+        setTextIfExists('sl-pool-prev-head', `${s.previousYear} (${isEn ? 'SAR' : 'ر.س'})`);
+        setTextIfExists('sl-pool-cur-head', `${s.currentYear} (${isEn ? 'SAR' : 'ر.س'})`);
+        const poolBody = document.getElementById('sl-pool-year-rows');
+        if (poolBody) {
+            poolBody.innerHTML = (s.poolsByYear || []).map(p =>
+                `<tr class="border-b border-slate-100">
+                    <td class="py-1.5 px-2 font-black text-slate-900">${esc(p.pool)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(p.salesPreviousYear)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${num(p.salesCurrentYear)}</td>
+                    <td class="py-1.5 px-2 font-black text-[#b0841a]">${num(p.total)}</td>
+                    <td class="py-1.5 px-2 text-slate-700">${pct(p.sharePercent)}</td>
+                </tr>`).join('');
+        }
     }
 
     function updateKpiFlagElement(elementId, value, target) {
@@ -1416,11 +1520,11 @@
         }
 
         const s = salesKpiData;
-        if (s && (s.hasCustomerData || s.hasDailyOperationsData)) {
+        if (s && s.hasData) {
             items.push(tickerItem('fa-handshake', isEn ? 'Sales' : 'المبيعات', [
-                s.hasCustomerData ? `${hi(formatNumber(s.activeCustomers))} ${isEn ? 'customers' : 'عميل'}` : null,
-                s.newCustomers > 0 ? `${hi(formatNumber(s.newCustomers))} ${isEn ? 'new' : 'جديد'}` : null,
-                s.schedulingCoveragePercent != null ? `${isEn ? 'scheduling' : 'تغطية الجدولة'} ${good(pct(s.schedulingCoveragePercent))}` : null
+                `${hi(formatNumber(Math.round(s.salesCurrentYear)))} ${isEn ? 'SAR in' : 'ر.س في'} ${s.currentYear}`,
+                s.growthPercent != null ? `${isEn ? 'growth' : 'النمو'} ${hi((s.growthPercent > 0 ? '+' : '') + Number(s.growthPercent).toFixed(1) + '%')}` : null,
+                `${isEn ? 'fulfilment' : 'التنفيذ'} ${good(pct(s.fulfilmentRatePercent))}`
             ]));
         }
 

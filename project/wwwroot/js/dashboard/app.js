@@ -274,7 +274,7 @@ const sectorMapping = {
     'dept-tourism': ['tourism-hotel-occupancy', 'tourism-cancel-rate', 'tourism-guest-rating', 'tourism-tours-completed', 'tourism-revpar', 'tourism-lead-time', 'tourism-active-guides'],
     'dept-ops': ['ops-row-volume', 'ops-row-fuel', 'ops-row-coverage', 'ops-status', 'ops-top-customers', 'ops-top-directions', 'ops-monthly'],
     'dept-commercial': ['customer-retention', 'new-contracts', 'contract-renewal-rate', 'contract-turnaround', 'legal-disputes', 'customer-acquisition-cost', 'contract-value-growth'],
-    'dept-sales': ['sales-active-customers', 'sales-new-customers', 'sales-top-segment', 'sales-fleet-buses', 'sales-fleet-seats', 'sales-requested', 'sales-scheduled', 'sales-coverage', 'sales-utilization'],
+    'dept-sales': ['sl-row-sales', 'sl-row-buses', 'sl-row-reach', 'sl-pool-split', 'sl-status-split', 'sl-customer-split', 'sl-monthly', 'sl-pool-years'],
     'dept-fleet': ['fleet-bus-row-1', 'fleet-bus-row-2', 'fleet-bus-row-3', 'fleet-bus-status', 'fleet-bus-class', 'fleet-bus-models', 'fleet-bus-types', 'fleet-svc-row-1', 'fleet-svc-row-2', 'fleet-svc-status', 'fleet-svc-class', 'fleet-svc-models', 'fleet-svc-types'],
     'dept-storage': ['wh-row-value', 'wh-row-groups', 'wh-row-lines', 'wh-groups', 'wh-item-groups', 'wh-trend'],
     'dept-maintenance': ['mt-row-spend', 'mt-row-types', 'mt-row-coverage', 'mt-categories', 'mt-systems', 'mt-item-groups', 'mt-monthly', 'mt-top-buses'],
@@ -621,7 +621,7 @@ function showView(viewName, isPopState) {
         if (viewProjectMakkahTour) viewProjectMakkahTour.classList.remove('hidden');
         document.getElementById('header-main-title').innerText = isEn ? 'Makkah Tour Project Details' : 'مشروع جولة مكة - التفاصيل';
         setTimeout(() => { if (window.initMakkahTourCharts) window.initMakkahTourCharts(); }, 100);
-    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage' || viewName === 'dept-maintenance') {
+    } else if (viewName === 'dept-fleet' || viewName === 'dept-storage' || viewName === 'dept-maintenance' || viewName === 'dept-sales') {
         viewKpiDashboard.classList.remove('hidden');
         applyKpiFilters(viewName);
 
@@ -855,8 +855,8 @@ function applyKpiFilters(viewName) {
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-sales') {
                 badge = isEn ? 'Sales Department' : 'إدارة المبيعات';
-                title = isEn ? 'Sales Department - Operational Analysis' : 'إدارة المبيعات - التحليل التشغيلي';
-                desc = isEn ? 'Customers and new customers, fleet size and seats, and buses requested vs scheduled in daily operations.' : 'عدد العملاء والعملاء الجدد، حجم الأسطول ومقاعده، والحافلات المطلوبة والمجدولة في التشغيل اليومي.';
+                title = isEn ? 'Sales Department - Rent Orders' : 'إدارة المبيعات - أوامر الإيجار';
+                desc = isEn ? 'Sales excluding VAT, growth on the same months last year, buses ordered vs completed, open orders, customers and sales pools, from the AX rent order lines.' : 'المبيعات بدون ضريبة، النمو عن نفس أشهر السنة السابقة، الحافلات المطلوبة والمنفذة، غير المفوتر، العملاء وأنواع البيع، من بنود أوامر الإيجار في AX.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-ops') {

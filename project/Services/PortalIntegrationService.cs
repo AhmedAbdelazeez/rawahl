@@ -402,15 +402,15 @@ namespace project.Services
             return null;
         }
 
-        // Sales Department: executive KPIs computed by NewFeature from the real uploaded customer
-        // roster and fleet capacity data (see SalesController/SalesService in NewFeature). Returned as
-        // a raw JsonElement (like Fleet indicators) rather than a hand-mirrored DTO, since the shape is
-        // richer/nested and a mirror risks silently drifting out of sync without a shared compiled contract.
+        // Sales Department: the KPIs of Rawahel's "Sales: rent orders" workbook, computed by NewFeature
+        // from the uploaded AX rent order lines (SalesOrdersController/SalesOrdersService). Returned as a
+        // raw JsonElement (like Fleet indicators) rather than a hand-mirrored DTO, since the shape is
+        // nested and a mirror risks silently drifting out of sync without a shared compiled contract.
         public async Task<System.Text.Json.JsonElement?> GetSalesKpisAsync()
         {
             try
             {
-                var response = await _httpClient.GetAsync("api/sales/kpis");
+                var response = await _httpClient.GetAsync("api/sales-orders/kpis");
                 if (response.IsSuccessStatusCode)
                 {
                     var json = await response.Content.ReadAsStringAsync();
