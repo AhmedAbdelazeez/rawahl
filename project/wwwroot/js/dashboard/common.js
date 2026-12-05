@@ -708,9 +708,12 @@ function applyLanguage(lang) {
         } else if (window.currentView === 'dept-storage') {
             deptNameAr = 'إدارة التخزين';
             deptNameEn = 'Storage Department';
-        } else if (window.currentView === 'dept-umrah') {
-            deptNameAr = 'إدارة العمرة';
-            deptNameEn = 'Umrah Department';
+        } else if (window.currentView === 'service-umrah-pilgrims') {
+            deptNameAr = 'المعتمرون - منصة العمرة';
+            deptNameEn = 'Umrah Portal - Pilgrims';
+        } else if (window.currentView === 'service-umrah-vouchers') {
+            deptNameAr = 'الفواتير - منصة العمرة';
+            deptNameEn = 'Umrah Portal - Vouchers';
         } else if (window.currentView === 'dept-support') {
             deptNameAr = 'ادارة خدمات الدعم (الموارد البشرية، تقنية المعلومات، المشتريات وخدمات الدعم )';
             deptNameEn = 'Support Services Department (HR, IT, Procurement & Support)';
