@@ -85,28 +85,40 @@
         showLoadingStates();
 
         try {
+            // Each endpoint stands alone: one slow or failing request (e.g. operations-kpis timing
+            // out at the proxy) must not blank the whole dashboard. A failed endpoint keeps the
+            // values from the last successful load; the error state is shown only when every
+            // endpoint fails.
+            const failed = [];
+            const soft = (endpoint, previous) => fetchJson(endpoint).catch(err => {
+                failed.push(endpoint);
+                console.warn(`[Portal Integration] ${endpoint} failed, keeping previous data:`, err);
+                return previous;
+            });
             const [summary, kpis, projKpis, compKpis, auditKpis, hrKpis, itKpis, hseKpis, procurementKpis, strategyKpis, financeKpis, commercialKpis, tourismKpis, operationsKpis, maintenanceKpis, fleetIndicators, salesKpis, warehouseKpis, maintenanceParts, umrahKpis] = await Promise.all([
-                fetchJson('summary'),
-                fetchJson('kpis'),
-                fetchJson('project-kpis'),
-                fetchJson('compliance-kpis'),
-                fetchJson('operational-audit-kpis'),
-                fetchJson('hr-kpis'),
-                fetchJson('it-kpis'),
-                fetchJson('hse-kpis'),
-                fetchJson('procurement-kpis'),
-                fetchJson('strategy-kpis'),
-                fetchJson('finance-kpis'),
-                fetchJson('commercial-kpis'),
-                fetchJson('tourism-kpis'),
-                fetchJson('operations-kpis'),
-                fetchJson('maintenance-kpis'),
-                fetchJson('fleet-indicators').catch(() => null),
-                fetchJson('sales-kpis').catch(() => null),
-                fetchJson('warehouse-kpis').catch(() => null),
-                fetchJson('maintenance-parts-kpis').catch(() => null),
-                fetchJson('umrah-kpis').catch(() => null)
+                soft('summary', portalData),
+                soft('kpis', kpiData),
+                soft('project-kpis', projectKpiData),
+                soft('compliance-kpis', complianceKpiData),
+                soft('operational-audit-kpis', operationalAuditKpiData),
+                soft('hr-kpis', hrKpiData),
+                soft('it-kpis', itKpiData),
+                soft('hse-kpis', hseKpiData),
+                soft('procurement-kpis', procurementKpiData),
+                soft('strategy-kpis', strategyKpiData),
+                soft('finance-kpis', financeKpiData),
+                soft('commercial-kpis', commercialKpiData),
+                soft('tourism-kpis', tourismKpiData),
+                soft('operations-kpis', operationsKpiData),
+                soft('maintenance-kpis', maintenanceKpiData),
+                soft('fleet-indicators', fleetIndicatorsData),
+                soft('sales-kpis', salesKpiData),
+                soft('warehouse-kpis', warehouseKpiData),
+                soft('maintenance-parts-kpis', maintenancePartsData),
+                soft('umrah-kpis', umrahKpiData)
             ]);
+            if (failed.length === 20) throw new Error('all KPI requests failed');
+
             portalData = summary;
             kpiData = kpis;
             projectKpiData = projKpis;
@@ -131,6 +143,8 @@
             renderAll();
             hideLoadingStates();
             showLiveIndicator(true);
+            const banner = document.getElementById('portal-error-banner');
+            if (banner) banner.classList.add('hidden');
 
         } catch (err) {
             console.error('[Portal Integration] Failed to load data:', err);
@@ -159,7 +173,8 @@
     }
 
     function renderAll() {
-        if (!portalData || !kpiData) return;
+        // No early return when summary/kpis are missing: every renderer below is wrapped in
+        // safeRender and checks its own data, so the other departments still render.
 
         safeRender('renderDynamicProjectCards', renderDynamicProjectCards);
         safeRender('renderPortalKpiCards', renderPortalKpiCards);

@@ -50,9 +50,7 @@
                     <i class="fa-solid fa-circle-info text-[10px] text-[#b0841a]"></i>
                     <h4 class="text-xs font-black text-slate-800">@Model.UserArabicDisplayName</h4>
                 </div>
-                <span class="text-[9px] bg-[#b0841a]/10 border border-[#b0841a]/30 text-[#b0841a] px-2.5 py-0.5 rounded-md font-black mt-1 inline-block">
-                    @((User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير إدارة" : "مستخدم إدارة"))" data-i18n="@(User.IsInRole("SuperAdmin") ? "role-superadmin" : User.IsInRole("Admin") ? "role-admin" : User.IsInRole("Manager") ? "role-manager" : "role-user")
-                </span>
+                <span class="text-[9px] bg-[#b0841a]/10 border border-[#b0841a]/30 text-[#b0841a] px-2.5 py-0.5 rounded-md font-black mt-1 inline-block" data-i18n="@(User.IsInRole("SuperAdmin") ? "role-superadmin" : User.IsInRole("Admin") ? "role-admin" : User.IsInRole("Manager") ? "role-manager" : "role-user")">@(User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير إدارة" : "مستخدم إدارة")</span>
             </div>
             <div class="w-10 h-10 rounded-full border border-[#b0841a]/40 shadow-xs overflow-hidden bg-white flex items-center justify-center text-[#b0841a] font-black text-xs">
                 @(string.IsNullOrEmpty(Model.UserArabicDisplayName) ? "?" : Model.UserArabicDisplayName[0].ToString())

@@ -35,9 +35,7 @@
             @(string.IsNullOrEmpty(Model.UserArabicDisplayName) ? "?" : Model.UserArabicDisplayName[0].ToString())
         </div>
         <h4 class="text-sm font-black text-slate-900 text-center mb-1">@Model.UserArabicDisplayName</h4>
-        <span class="text-[9px] bg-[#b0841a]/10 border border-[#b0841a]/20 text-[#b0841a] px-3 py-0.5 rounded-full font-black mx-auto inline-block mb-4">
-            @((User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير إدارة" : "مستخدم إدارة"))" data-i18n="@(User.IsInRole("SuperAdmin") ? "role-superadmin" : User.IsInRole("Admin") ? "role-admin" : User.IsInRole("Manager") ? "role-manager" : "role-user")
-        </span>
+        <span class="text-[9px] bg-[#b0841a]/10 border border-[#b0841a]/20 text-[#b0841a] px-3 py-0.5 rounded-full font-black mx-auto inline-block mb-4" data-i18n="@(User.IsInRole("SuperAdmin") ? "role-superadmin" : User.IsInRole("Admin") ? "role-admin" : User.IsInRole("Manager") ? "role-manager" : "role-user")">@(User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير إدارة" : "مستخدم إدارة")</span>
         <div class="border-t border-slate-100 pt-4 space-y-2.5 text-[10px] text-slate-600 font-bold text-start">
             <div class="flex justify-between">
                 <span class="text-slate-500">البريد الإلكتروني:</span>
