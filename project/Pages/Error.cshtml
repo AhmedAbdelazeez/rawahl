@@ -1,26 +1,29 @@
-﻿@page
+@page
 @model ErrorModel
 @{
-    ViewData["Title"] = "Error";
+    Layout = null;
 }
-
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>Development Mode</h3>
-<p>
-    Swapping to the <strong>Development</strong> environment displays detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطأ - شركة رواحل المشاعر</title>
+    <script src="https://cdn.jsdelivr.net/npm/@@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <partial name="_LocalizationHead" />
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center gap-4 p-4 bg-[#faf9f6]">
+    <partial name="_LanguageButton" />
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 text-center p-8">
+        <div class="inline-block p-4 bg-red-50 rounded-full text-red-500 mb-4"><i class="fas fa-exclamation-triangle text-4xl"></i></div>
+        <h1 class="text-2xl font-bold text-slate-800">حدث خطأ غير متوقع</h1>
+        <p class="text-sm text-slate-600 mt-3 leading-relaxed">تعذر إكمال الطلب. حاول مرة أخرى، وإذا تكرر الخطأ فتواصل مع مسؤول النظام.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="text-xs text-slate-500 mt-4"><span>رقم الطلب</span>: <code class="break-all">@Model.RequestId</code></p>
+        }
+        <a href="/" class="inline-block mt-6 px-5 py-2.5 bg-[#8c6510] text-white font-bold rounded-xl text-sm">العودة للرئيسية</a>
+    </div>
+</body>
+</html>

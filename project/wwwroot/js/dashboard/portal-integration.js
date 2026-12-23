@@ -64,6 +64,7 @@
     let lastError = null;
     let refreshTimer = null;
     let chartsInitialized = {};
+    let openProjectId = null;
 
 
     // ───────── API Helpers ─────────
@@ -231,7 +232,7 @@
                     <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> مكتمل: <span class="text-slate-600 font-black">${kpiData.completedProjects}</span></span>
                     <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> متوقف: <span class="text-amber-700 font-black">${kpiData.onHoldProjects}</span></span>
                     <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> متأخر: <span class="text-red-600 font-black">${kpiData.delayedProjects}</span></span>
-                    <span class="mr-auto flex items-center gap-1.5 text-[#b0841a]"><i class="fa-solid fa-chart-line"></i> متوسط التقدم: <span class="font-black">${kpiData.averageProjectProgress?.toFixed(1) || 0}%</span></span>
+                    <span class="md:ms-auto flex items-center gap-1.5 text-[#b0841a]"><i class="fa-solid fa-chart-line"></i> متوسط التقدم: <span class="font-black">${kpiData.averageProjectProgress?.toFixed(1) || 0}%</span></span>
                 </div>`;
         }
 
@@ -247,9 +248,9 @@
         const statusName = isAr ? (STATUS_NAMES_AR[project.status] || '—') : (STATUS_NAMES_EN[project.status] || '—');
         const progress = project.completionPercentage || 0;
         const progressColor = progress >= 75 ? 'bg-emerald-500' : progress >= 50 ? 'bg-amber-500' : progress >= 25 ? 'bg-blue-500' : 'bg-slate-400';
-        const delayBadge = project.isDelayed ? `<span class="text-[10px] bg-red-50 text-red-600 px-2.5 py-1 rounded-lg border border-red-200 font-black"><i class="fa-solid fa-triangle-exclamation mr-1"></i> متأخر</span>` : '';
+        const delayBadge = project.isDelayed ? `<span class="text-[10px] bg-red-50 text-red-600 px-2.5 py-1 rounded-lg border border-red-200 font-black"><i class="fa-solid fa-triangle-exclamation me-1"></i> متأخر</span>` : '';
 
-        const startDate = new Date(project.startDate).toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+        const startDate = new Date(project.startDate).toLocaleDateString(RawahelI18n.locale(), { year: 'numeric', month: 'long', day: 'numeric' });
         const contractVal = project.contractValue ? formatCurrency(project.contractValue) : '—';
 
         return `
@@ -359,6 +360,7 @@
         }
 
         const isAr = document.documentElement.lang === 'ar';
+        openProjectId = projectId;
 
         // Set text properties
         setTextIfExists('detail-project-client', p.clientName || 'شركة رواحل');
@@ -382,12 +384,12 @@
                     else if (t.status === 1) statusClass = 'bg-blue-50 text-blue-700 border border-blue-100';
                     else if (t.status === 2) statusClass = 'bg-amber-50 text-amber-700 border border-amber-100';
 
-                    const dueDate = new Date(t.dueDate).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+                    const dueDate = new Date(t.dueDate).toLocaleDateString(RawahelI18n.locale(), { year: 'numeric', month: 'short', day: 'numeric' });
                     return `
                     <tr class="border-b border-slate-100/60 hover:bg-slate-50/50 transition-colors">
                         <td class="py-3 font-bold text-slate-800">${isAr ? t.titleAr : t.titleEn}</td>
                         <td class="py-3"><span class="px-2.5 py-1 rounded-lg text-[9px] font-black border ${statusClass}">${statusName}</span></td>
-                        <td class="py-3 text-left text-slate-500 font-mono font-bold">${dueDate}</td>
+                        <td class="py-3 text-end text-slate-500 font-mono font-bold">${dueDate}</td>
                     </tr>`;
                 }).join('');
             }
@@ -402,7 +404,7 @@
                 milestonesList.innerHTML = p.milestones.map(m => {
                     const statusIcon = m.isCompleted ? 'fa-circle-check text-emerald-500 shadow-sm' : 'fa-circle text-slate-200';
                     const textClass = m.isCompleted ? 'line-through text-slate-400 font-medium' : 'text-slate-800 font-black';
-                    const dueDate = new Date(m.dueDate).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+                    const dueDate = new Date(m.dueDate).toLocaleDateString(RawahelI18n.locale(), { year: 'numeric', month: 'short', day: 'numeric' });
                     return `
                     <div class="flex items-center justify-between p-3.5 bg-slate-50/60 border border-slate-100 rounded-xl hover:bg-slate-50 hover:border-slate-200 transition-all shadow-3xs">
                         <div class="flex items-center gap-2.5">
@@ -508,7 +510,7 @@
                         'الالتزام بالمواعيد',
                         'استغلال الأسطول',
                         'كفاءة الموارد'
-                    ],
+                    ].map(name => wrapChartLabel(RawahelI18n.t(name))),
                     datasets: [
                         {
                             label: 'الفعلي للمشروع',
@@ -549,35 +551,37 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    indexAxis: layComparisonChart(detailComparisonCtx),
                     plugins: {
                         legend: {
                             display: true,
                             position: 'top',
                             labels: {
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 10,
+                                    family: RawahelI18n.chartFont(),
+                                    size: 12,
                                     weight: '700'
                                 }
                             }
                         }
                     },
                     scales: {
-                        x: {
+                        [detailComparisonCtx.dataset.axis === 'y' ? 'y' : 'x']: {
                             ticks: {
+                                autoSkip: false,
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 9,
+                                    family: RawahelI18n.chartFont(),
+                                    size: 11,
                                     weight: '700'
                                 }
                             }
                         },
-                        y: {
+                        [detailComparisonCtx.dataset.axis === 'y' ? 'x' : 'y']: {
                             max: 100,
                             ticks: {
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 9
+                                    family: RawahelI18n.chartFont(),
+                                    size: 11
                                 }
                             }
                         }
@@ -667,7 +671,7 @@
         if (!maintenancePartsData) return;
         const m = maintenancePartsData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => v == null ? '--' : formatNumber(Math.round(v));
         const share = v => (Number(v) || 0).toFixed(1) + '%';
@@ -725,7 +729,7 @@
             if (list) {
                 list.innerHTML = items.length ? items.map((it, i) =>
                     `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span dir="auto" class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
                         <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.spend)} <span class="text-slate-400">(${share(it.sharePercent)})</span></span>
                     </div>`).join('') : empty;
             }
@@ -770,13 +774,13 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } },
                             tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
                         },
                         scales: {
-                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } },
-                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                            x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: RawahelI18n.chartFont(), size: 10 }, callback: v => formatNumber(v) } },
+                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } }
                         }
                     }
                 });
@@ -804,7 +808,7 @@
         if (!fleetIndicatorsData) return;
         const d = fleetIndicatorsData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => formatNumber(Math.round(v ?? 0));
         const pc = (v, dd = 1) => (Number(v) || 0).toFixed(dd) + '%';
@@ -817,7 +821,7 @@
 
         const listRows = (items, labelOf, colors) => items.map((it, i) =>
             `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>${esc(labelOf(it))}</span>
+                <span dir="auto" class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>${esc(labelOf(it))}</span>
                 <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.count)} <span class="text-slate-400">(${pc(it.sharePercentage)})</span></span>
             </div>`).join('');
 
@@ -905,10 +909,10 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                            plugins: { legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } } },
                             scales: {
-                                x: { stacked: true, ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                                y: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                                x: { stacked: true, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                                y: { stacked: true, beginAtZero: true, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } }
                             }
                         }
                     });
@@ -940,7 +944,7 @@
         if (!warehouseKpiData) return;
         const w = warehouseKpiData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const sar = v => v == null ? '--' : formatNumber(Math.round(v));
         const pc = v => v == null ? '--' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
@@ -1003,7 +1007,7 @@
             if (list) {
                 list.innerHTML = items.length ? items.map((it, i) =>
                     `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(labelOf(it))}</span>
+                        <span dir="auto" class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(labelOf(it))}</span>
                         <span class="text-xs font-black text-slate-900 whitespace-nowrap">${sar(it.value)} <span class="text-slate-400">(${share(it.sharePercent)})</span></span>
                     </div>`).join('') : empty;
             }
@@ -1044,12 +1048,12 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } },
                             tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
                         },
                         scales: {
-                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } }
+                            x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 }, callback: v => formatNumber(v) } }
                         }
                     }
                 });
@@ -1065,7 +1069,7 @@
         const P = umrahKpiData.pilgrims || {};
         const V = umrahKpiData.vouchers || {};
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => v == null ? '--' : formatNumber(Math.round(v));
         const dec = v => v == null ? '--' : Number(v).toFixed(1);
@@ -1100,7 +1104,7 @@
             if (list) {
                 list.innerHTML = items.length ? items.map((it, i) =>
                     `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span dir="auto" class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
                         <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(value(it))} <span class="text-slate-400">(${pct(it.sharePercent)})</span></span>
                     </div>`).join('') : empty(noData);
             }
@@ -1115,10 +1119,10 @@
                 return;
             }
             const scales = {
-                x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } }
+                x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                y: { beginAtZero: true, position: 'left', ticks: { font: { family: RawahelI18n.chartFont(), size: 10 }, callback: v => formatNumber(v) } }
             };
-            if (twoAxes) scales.y1 = { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } };
+            if (twoAxes) scales.y1 = { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } };
             umrahCharts[key] = new Chart(canvas, {
                 type: 'bar',
                 data: { labels: labelsArr, datasets },
@@ -1126,7 +1130,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                        legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } },
                         tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
                     },
                     scales
@@ -1224,7 +1228,7 @@
         if (!salesKpiData) return;
         const s = salesKpiData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => v == null ? '--' : formatNumber(Math.round(v));
         const pct = v => v == null ? '--' : Number(v).toFixed(1) + '%';
@@ -1291,7 +1295,7 @@
             if (list) {
                 list.innerHTML = items.length ? items.map((it, i) =>
                     `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                        <span class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
+                        <span dir="auto" class="text-xs font-bold text-slate-700 truncate"><i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${palette[i % palette.length]}"></i>${esc(label(it.label))}</span>
                         <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(it.sales)} <span class="text-slate-400">(${pct(it.sharePercent)})</span></span>
                     </div>`).join('') : empty;
             }
@@ -1336,13 +1340,13 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } },
+                            legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } },
                             tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } }
                         },
                         scales: {
-                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Tajawal', size: 10 }, callback: v => formatNumber(v) } },
-                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                            x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: RawahelI18n.chartFont(), size: 10 }, callback: v => formatNumber(v) } },
+                            y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } }
                         }
                     }
                 });
@@ -1604,9 +1608,11 @@
                 cutout: '65%',
                 plugins: {
                     legend: {
+                        // Long names (customers) would squeeze the ring; the list under it has them.
+                        display: !labels.some(name => String(name).length > 24),
                         position: 'bottom',
                         labels: {
-                            font: { family: 'Tajawal', size: 11, weight: '700' },
+                            font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' },
                             padding: 12,
                             usePointStyle: true,
                             pointStyleWidth: 8
@@ -1625,7 +1631,7 @@
         setTextIfExists('portal-total-projects', kpiData.totalProjects);
         setTextIfExists('portal-active-projects', kpiData.activeProjects);
         setTextIfExists('portal-total-vehicles', kpiData.totalVehicles);
-        setTextIfExists('portal-total-trips', kpiData.totalTrips + " رحلة");
+        setTextIfExists('portal-total-trips', formatNumber(kpiData.totalTrips) + (document.documentElement.lang === 'en' ? ' trips' : ' رحلة'));
         setTextIfExists('portal-total-tasks', kpiData.totalTasks);
         setTextIfExists('portal-completion-rate', (kpiData.projectCompletionRate || 0).toFixed(1) + '%');
         setTextIfExists('portal-health-index', (kpiData.projectHealthIndex || 0).toFixed(1) + '%');
@@ -1661,7 +1667,7 @@
 
         const f = financeKpiData;
         if (f && f.balancesLoaded > 0) {
-            const asOf = f.asOfDate ? new Date(f.asOfDate).toLocaleDateString(isEn ? 'en-GB' : 'ar-SA') : '';
+            const asOf = f.asOfDate ? new Date(f.asOfDate).toLocaleDateString(RawahelI18n.locale()) : '';
             items.push(tickerItem('fa-sack-dollar',
                 (isEn ? 'Finance' : 'المالية') + (asOf ? ` (${isEn ? 'as of' : 'كما في'} ${asOf})` : ''), [
                 `${isEn ? 'Revenue' : 'الإيرادات'} ${good(formatCurrency(f.totalRevenue))}`,
@@ -1726,7 +1732,7 @@
 
         if (k && k.totalProjects > 0) {
             items.push(tickerItem('fa-diagram-project', isEn ? 'Projects' : 'المشاريع', [
-                `${hi(formatNumber(k.totalProjects))} ${isEn ? 'projects' : 'مشروع'}، ${hi(formatNumber(k.activeProjects))} ${isEn ? 'active' : 'نشط'}`,
+                `${hi(formatNumber(k.totalProjects))} ${isEn ? 'projects,' : 'مشروع،'} ${hi(formatNumber(k.activeProjects))} ${isEn ? 'active' : 'نشط'}`,
                 `${isEn ? 'avg progress' : 'متوسط التقدم'} ${good(pct(k.averageProjectProgress))}`
             ]));
         }
@@ -1780,6 +1786,7 @@
 
     // ───────── Reset views state ─────────
     function resetDrilldownViews() {
+        openProjectId = null;
         const listSection = document.getElementById('projects-list-section');
         const detailSection = document.getElementById('project-details-section');
         if (listSection && detailSection) {
@@ -1801,9 +1808,9 @@
         const indicator = document.getElementById('portal-live-indicator');
         if (!indicator) return;
         if (isLive) {
-            indicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block ml-1"></span><span class="text-[10px] font-bold text-emerald-600">مباشر</span>';
+            indicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block me-1"></span><span class="text-[10px] font-bold text-emerald-600">مباشر</span>';
         } else {
-            indicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400 inline-block ml-1"></span><span class="text-[10px] font-bold text-red-500">غير متصل</span>';
+            indicator.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400 inline-block me-1"></span><span class="text-[10px] font-bold text-red-500">غير متصل</span>';
         }
     }
 
@@ -1814,8 +1821,8 @@
         banner.innerHTML = `
             <div class="flex items-center gap-2 text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
                 <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
-                <span class="font-bold">تعذر الاتصال بالبوابة — ${message}</span>
-                <button onclick="window.portalRetry()" class="mr-auto text-[10px] bg-red-100 hover:bg-red-200 px-3 py-1 rounded-lg font-black transition">إعادة المحاولة</button>
+                <span class="font-bold">${document.documentElement.lang === 'en' ? 'The ERP could not be reached' : 'تعذر الاتصال بالبوابة'} — ${message}</span>
+                <button onclick="window.portalRetry()" class="ms-auto text-[10px] bg-red-100 hover:bg-red-200 px-3 py-1 rounded-lg font-black transition">إعادة المحاولة</button>
             </div>`;
     }
 
@@ -1833,23 +1840,25 @@
 
     function formatNumber(num) {
         if (num == null) return '—';
-        // Arabic-Indic digits in Arabic, Latin digits in English - matching the rest of the page.
-        return new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-US' : 'ar-SA').format(num);
+        // Latin digits in both languages: most figures on the page were already written that way.
+        return new Intl.NumberFormat('en-US').format(num);
     }
 
     function formatCurrency(num) {
         if (num == null) return '—';
-        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M ر.س';
-        if (num >= 1000) return (num / 1000).toFixed(1) + 'K ر.س';
-        return new Intl.NumberFormat('ar-SA').format(num) + ' ر.س';
+        const isEn = document.documentElement.lang === 'en';
+        const size = Math.abs(num);
+        const [value, en, ar] = size >= 1000000 ? [(num / 1000000).toFixed(1), 'M', ' مليون']
+            : size >= 1000 ? [(num / 1000).toFixed(1), 'K', ' ألف']
+            : [formatNumber(num), '', ''];
+        return isEn ? `SAR ${value}${en}` : `${value}${ar} ر.س`;
     }
 
     function renderEmptyState(titleAr, titleEn, icon) {
         return `
         <div class="col-span-full flex flex-col items-center justify-center py-16 text-center">
             <i class="fa-solid ${icon} text-4xl text-slate-300 mb-4"></i>
-            <h4 class="text-sm font-black text-slate-500 mb-1">${titleAr}</h4>
-            <p class="text-[11px] text-slate-400 font-semibold">${titleEn}</p>
+            <h4 class="text-sm font-black text-slate-500 mb-1">${document.documentElement.lang === 'en' ? titleEn : titleAr}</h4>
         </div>`;
     }
 
@@ -2008,6 +2017,15 @@
     let projectDetailChartComparison = null;
     let complianceChartComparison = null;
 
+    // Ten KPI names do not fit under columns on a phone: there the bars lie down and the box grows.
+    function layComparisonChart(canvas) {
+        const box = canvas.parentElement;
+        const horizontal = box.clientWidth < 640;
+        canvas.dataset.axis = horizontal ? 'y' : 'x';
+        box.style.height = horizontal ? '36rem' : '';
+        return canvas.dataset.axis;
+    }
+
     function renderProjectKpiDashboard() {
         if (!projectKpiData) return;
 
@@ -2064,7 +2082,7 @@
                         'الالتزام بالمواعيد',
                         'استغلال الأسطول',
                         'كفاءة الموارد'
-                    ],
+                    ].map(name => wrapChartLabel(RawahelI18n.t(name))),
                     datasets: [
                         {
                             label: 'الفعلي',
@@ -2105,35 +2123,37 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    indexAxis: layComparisonChart(comparisonCtx),
                     plugins: {
                         legend: {
                             display: true,
                             position: 'top',
                             labels: {
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 10,
+                                    family: RawahelI18n.chartFont(),
+                                    size: 12,
                                     weight: '700'
                                 }
                             }
                         }
                     },
                     scales: {
-                        x: {
+                        [comparisonCtx.dataset.axis === 'y' ? 'y' : 'x']: {
                             ticks: {
+                                autoSkip: false,
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 9,
+                                    family: RawahelI18n.chartFont(),
+                                    size: 11,
                                     weight: '700'
                                 }
                             }
                         },
-                        y: {
+                        [comparisonCtx.dataset.axis === 'y' ? 'x' : 'y']: {
                             max: 100,
                             ticks: {
                                 font: {
-                                    family: 'Tajawal',
-                                    size: 9
+                                    family: RawahelI18n.chartFont(),
+                                    size: 11
                                 }
                             }
                         }
@@ -2286,7 +2306,7 @@
         if (!viewDeptCompliance || viewDeptCompliance.classList.contains('hidden')) return;
 
         const isEn = document.documentElement.lang === 'en';
-        const fontName = isEn ? 'Outfit' : 'Tajawal';
+        const fontName = RawahelI18n.chartFont();
 
         // 1. Violations by severity - the backend already groups the uploaded log for us.
         const distCtx = document.getElementById('complianceDistributionChart');
@@ -2423,7 +2443,7 @@
         if (!hrKpiData) return;
         const h = hrKpiData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => formatNumber(Math.round(v ?? 0));
         const pc = (v, d = 1) => (Number(v) || 0).toFixed(d) + '%';
@@ -2465,7 +2485,7 @@
         const palette = ['#b0841a', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#14b8a6', '#64748b', '#ec4899', '#0ea5e9'];
         const listRows = (items, labelOf, colors) => items.map((d, i) =>
             `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                <span class="text-xs font-bold text-slate-700 truncate">${colors ? `<i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>` : ''}${esc(labelOf(d))}</span>
+                <span dir="auto" class="text-xs font-bold text-slate-700 truncate">${colors ? `<i class="fa-solid fa-circle text-[8px] me-1.5" style="color:${colors[i % colors.length]}"></i>` : ''}${esc(labelOf(d))}</span>
                 <span class="text-xs font-black text-slate-900 whitespace-nowrap">${num(d.count)} <span class="text-slate-400">(${pc(d.sharePercentage)})</span></span>
             </div>`).join('');
         const doughnutCard = (canvasId, listId, items, labelOf, colors, extraHtml = '') => {
@@ -2531,10 +2551,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                        plugins: { legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } } },
                         scales: {
-                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                            x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } }
                         }
                     }
                 });
@@ -2584,7 +2604,7 @@
         // Bind values
         setTextIfExists('val-it-autom', itKpiData.digitalTransformationRateActual + '%');
         setTextIfExists('val-it-uptime', itKpiData.systemUptimeActual + '%');
-        setTextIfExists('val-it-ticket-time', itKpiData.avgTicketResolutionTimeActual + ' ساعة');
+        setTextIfExists('val-it-ticket-time', itKpiData.avgTicketResolutionTimeActual + (document.documentElement.lang === 'en' ? ' hrs' : ' ساعة'));
         setTextIfExists('val-it-incidents', itKpiData.cybersecurityIncidentsActual);
         setTextIfExists('val-it-satisfaction', itKpiData.userSatisfactionActual + '%');
         setTextIfExists('val-it-backup', itKpiData.backupSuccessRateActual + '%');
@@ -2593,7 +2613,7 @@
         // Bind targets
         setTextIfExists('target-val-it-autom', itKpiData.digitalTransformationRateTarget + '%');
         setTextIfExists('target-val-it-uptime', itKpiData.systemUptimeTarget + '%');
-        setTextIfExists('target-val-it-ticket-time', itKpiData.avgTicketResolutionTimeTarget + ' ساعة');
+        setTextIfExists('target-val-it-ticket-time', itKpiData.avgTicketResolutionTimeTarget + (document.documentElement.lang === 'en' ? ' hrs' : ' ساعة'));
         setTextIfExists('target-val-it-incidents', itKpiData.cybersecurityIncidentsTarget);
         setTextIfExists('target-val-it-satisfaction', itKpiData.userSatisfactionTarget + '%');
         setTextIfExists('target-val-it-backup', itKpiData.backupSuccessRateTarget + '%');
@@ -2652,7 +2672,7 @@
         setTextIfExists('val-hse-ltifr', hseKpiData.ltifrActual);
         setTextIfExists('val-hse-accidents', hseKpiData.seriousRoadAccidentsActual);
         setTextIfExists('val-audit-comp', hseKpiData.regulatoryComplianceRateActual + '%');
-        setTextIfExists('val-hse-training-hours', hseKpiData.hseTrainingHoursActual + ' ساعة');
+        setTextIfExists('val-hse-training-hours', hseKpiData.hseTrainingHoursActual + (document.documentElement.lang === 'en' ? ' hrs' : ' ساعة'));
         setTextIfExists('val-hse-inspection-completion', hseKpiData.safetyInspectionsCompletionActual + '%');
         setTextIfExists('val-hse-near-miss', hseKpiData.nearMissReportingActual);
         setTextIfExists('val-hse-waste-recycling', hseKpiData.wasteRecyclingRateActual + '%');
@@ -2661,7 +2681,7 @@
         setTextIfExists('target-val-hse-ltifr', hseKpiData.ltifrTarget);
         setTextIfExists('target-val-hse-accidents', hseKpiData.seriousRoadAccidentsTarget);
         setTextIfExists('target-val-audit-comp', hseKpiData.regulatoryComplianceRateTarget + '%');
-        setTextIfExists('target-val-hse-training-hours', hseKpiData.hseTrainingHoursTarget + ' ساعة');
+        setTextIfExists('target-val-hse-training-hours', hseKpiData.hseTrainingHoursTarget + (document.documentElement.lang === 'en' ? ' hrs' : ' ساعة'));
         setTextIfExists('target-val-hse-inspection-completion', hseKpiData.safetyInspectionsCompletionTarget + '%');
         setTextIfExists('target-val-hse-near-miss', hseKpiData.nearMissReportingTarget);
         setTextIfExists('target-val-hse-waste-recycling', hseKpiData.wasteRecyclingRateTarget + '%');
@@ -2793,8 +2813,23 @@
 
 
 
+    // Language switch: the charts keep their labels, fonts and number formats from when they were
+    // created, so they are dropped here and built again by renderAll().
+    function rerender() {
+        [maintenanceMonthlyChart, warehouseTrendChart, salesMonthlyChart, hrDepartmentsChart, opsMonthlyChart]
+            .forEach(chart => { if (chart) chart.destroy(); });
+        maintenanceMonthlyChart = warehouseTrendChart = salesMonthlyChart = hrDepartmentsChart = opsMonthlyChart = null;
+        [chartsInitialized, fleetModelCharts, umrahCharts].forEach(charts => Object.keys(charts).forEach(key => {
+            charts[key].destroy();
+            delete charts[key];
+        }));
+        if (portalData || kpiData) renderAll();
+    }
+
     // ───────── Public API ─────────
     window.PortalIntegration = {
+        rerender: rerender,
+        getOpenProject: () => openProjectId,
         load: loadPortalData,
         refresh: loadPortalData,
         refreshProjectKpis: refreshProjectKpis,
@@ -2843,10 +2878,10 @@
         // cards are the closing position at asOfDate, the profitability cards accumulate from
         // periodFrom to that date.
         setTextIfExists('val-fin-asof', f.asOfDate
-            ? new Date(f.asOfDate).toLocaleDateString('ar-SA')
+            ? new Date(f.asOfDate).toLocaleDateString(RawahelI18n.locale())
             : 'لم تُرفع أرصدة بعد');
         setTextIfExists('val-fin-period', f.periodFrom && f.asOfDate
-            ? new Date(f.periodFrom).toLocaleDateString('ar-SA') + ' — ' + new Date(f.asOfDate).toLocaleDateString('ar-SA')
+            ? new Date(f.periodFrom).toLocaleDateString(RawahelI18n.locale()) + ' — ' + new Date(f.asOfDate).toLocaleDateString(RawahelI18n.locale())
             : 'لم تُرفع أرصدة بعد');
 
         setTextIfExists('val-total-revenue', formatCurrency(f.totalRevenue));
@@ -2955,7 +2990,7 @@
         if (!operationsKpiData) return;
         const o = operationsKpiData;
         const isEn = document.documentElement.lang === 'en';
-        const locale = isEn ? 'en-GB' : 'ar-SA-u-ca-gregory';
+        const locale = RawahelI18n.locale();
         const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         const num = v => formatNumber(Math.round(v ?? 0));
         const pc = (v, d = 1) => (Number(v) || 0).toFixed(d) + '%';
@@ -3036,7 +3071,7 @@
 
         const listRows = (items, labelOf) => items.map(d =>
             `<div class="flex justify-between items-center gap-3 bg-slate-50 rounded-lg px-3 py-1.5">
-                <span class="text-xs font-bold text-slate-700 truncate">${esc(labelOf(d))}</span>
+                <span dir="auto" class="text-xs font-bold text-slate-700 truncate">${esc(labelOf(d))}</span>
                 <span class="text-xs font-black text-[#b0841a] whitespace-nowrap">${num(d.count ?? d.ordersCount)} <span class="text-slate-400">(${pc(d.sharePercentage)})</span></span>
             </div>`).join('');
 
@@ -3092,10 +3127,10 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal', size: 11, weight: '700' }, usePointStyle: true } } },
+                        plugins: { legend: { position: 'bottom', labels: { font: { family: RawahelI18n.chartFont(), size: 11, weight: '700' }, usePointStyle: true } } },
                         scales: {
-                            x: { ticks: { font: { family: 'Tajawal', size: 10 } }, grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { font: { family: 'Tajawal', size: 10 } } }
+                            x: { ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } }, grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { font: { family: RawahelI18n.chartFont(), size: 10 } } }
                         }
                     }
                 });

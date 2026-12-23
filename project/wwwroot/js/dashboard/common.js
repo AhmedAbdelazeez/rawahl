@@ -161,11 +161,8 @@ const translations = {
         'group-commercial-title': 'الإدارة التجارية والعملاء',
         'card-cust-ret-title': 'نسبة الاحتفاظ بالعملاء',
         'card-nps-title': 'صافي نقاط رضا العملاء NPS',
-        'card-new-contracts-title': 'عدد العقود الاستراتيجية الجديدة',
         'group-ops-title': 'إدارة العمليات وأسطول الحافلات',
         'card-ops-plan-title': 'الالتزام بالخطة التشغيلية',
-        'card-fleet-ready-title': 'نسبة جاهزية أسطول الحافلات',
-        'card-fleet-util-title': 'نسبة استغلال أسطول مقاعد الحافلات',
         'group-support-title': 'مؤشرات الموارد البشرية، الـ HSE، والتحول الرقمي المسانده',
         'support-hr-title': 'إدارة الموارد البشرية والتحول الرقمي',
         'val-hr-ret-label': 'معدل الاحتفاظ بالموظفين الكوادر',
@@ -273,7 +270,7 @@ const translations = {
         'val-proc-contracts-label': 'عقود التوريد النشطة الموقعة',
         'dept-finance-title': 'الادارة المالية',
         'dept-finance-desc': 'الإيرادات والتكاليف والربحية، والنقد والذمم المدينة من أرصدة شجرة الحسابات.',
-        'dept-strategy-title': 'والاستراتيجية والاداء',
+        'dept-strategy-title': 'الاستراتيجية والأداء',
         'dept-strategy-desc': 'تحقيق الأهداف الاستراتيجية، مبادرات مكتب إدارة المشاريع PMO، ومتابعة نضج الأداء المؤسسي.',
         'dept-audit-title': 'التدقيق الداخلي',
         'dept-audit-desc': 'أعمال التدقيق الداخلي، مراجعة العمليات والسياسات، وتقييم الحوكمة والامتثال الإداري.',
@@ -336,7 +333,7 @@ const translations = {
         'service-hajj-desc': 'تفويج ونقل الحجاج والتزام مسارات التشغيل وجاهزية الأسطول والأمن والسلامة للحج.',
         'service-umrah-title': 'خدمة نقل المعتمرين',
         'service-umrah-desc': 'تفويج ونقل المعتمرين والتزام مسارات التشغيل وجاهزية الأسطول والأمن والسلامة للعمرة.',
-        'service-leasing-title': 'خدمة التاجير والتشغيل '
+        'service-leasing-title': 'خدمة التأجير والتشغيل'
     },
     'en': {
         'langToggleText': 'العربية (AR)',
@@ -354,7 +351,7 @@ const translations = {
         'btn-back-overview': 'Back to Overview',
         'dept-compliance-title': 'Compliance Department',
         'dept-compliance-desc': 'Monitoring operational compliance, internal policies & procedures, contract obligations, and resolving violations.',
-        'dept-kpi-count-10': '10 Performance Indicators',
+        'dept-kpi-count-10': '10 KPIs',
         'dept-projects-title': 'Project Management',
         'dept-projects-desc': 'Monitoring and analyzing strategic and operational projects performance, including Shuttle Transport and Makkah Tour.',
         'dept-projects-count-2': '2 Projects',
@@ -430,7 +427,7 @@ const translations = {
         'summary-total': 'Total KPIs',
         'summary-excellent': 'Excellent 🟢',
         'summary-good': 'Good 🟡',
-        'summary-bad': 'Poor 🔴',
+        'summary-bad': 'Weak 🔴',
         'summary-avg-label': 'Combined Financial & Operational Performance Averages',
         'overview-sector-perf': 'Department Performance Average',
         'chart-flags-title': 'Distribution of Current Evaluation Indicators (Flags)',
@@ -446,22 +443,22 @@ const translations = {
         'label-achievement-rate': 'Achievement Rate',
         'status-excellent': 'Excellent',
         'status-good': 'Good',
-        'status-poor': 'Poor',
+        'status-poor': 'Weak',
         'status-locked': 'Locked',
         'trend-ascending': 'Ascending 📈',
         'trend-accelerated': 'Accelerating 🚀',
         'btn-access-portal': 'Access Portal',
         'btn-locked-portal': 'Restricted Access',
-        'unit-million-sar': 'M SAR',
+        'unit-million-sar': 'SAR million',
         'unit-million': 'M',
         'val-card1-rev': '142.5 M',
         'val-card2-rev': '89.5 M',
         'val-card1-excellent': '18 Excellent',
         'val-card1-good': '3 Good',
-        'val-card1-poor': '1 Poor',
+        'val-card1-poor': '1 Weak',
         'val-card2-excellent': '9 Excellent',
         'val-card2-good': '2 Good',
-        'val-card2-poor': '1 Poor',
+        'val-card2-poor': '1 Weak',
         'exec-summary-badge': 'Executive Dashboard & Performance Indicators',
         'exec-summary-title': 'Executive Management Summary & Smart Analytics',
         'feed-item-1-title': 'Revenue Growth & Financial Performance',
@@ -475,7 +472,7 @@ const translations = {
         'label-total-company-revenue': 'Total Company Revenue',
         'label-kpi-achievement-rate': 'KPI Achievement Rate',
         'label-avg-health-indicators': 'Average Overall Indicator Health',
-        'exec-summary-rev-val': '142.5 M SAR',
+        'exec-summary-rev-val': 'SAR 142.5M',
         'exec-summary-rev-sub': '+12% vs previous',
         'exec-summary-achieve-sub': 'Excellent Target Performance',
         'desc-perf-health-excellent': 'Performance Health is Excellent 🟢',
@@ -513,7 +510,7 @@ const translations = {
         'lbl-sales-share': 'of customers',
         'lbl-sales-orders': 'orders',
         'dept-fleet-title': 'Fleet Department',
-        'dept-fleet-desc': 'Buses and service vehicles from the AX fixed-assets register: assignment, storage, age, kilometres, types and drivers.',
+        'dept-fleet-desc': 'Buses and service vehicles from the AX fixed-assets register: assignment, storage, age, kilometers, types and drivers.',
         'dept-support-title': 'Support Services Department (HR, IT, Procurement & Support)',
         'dept-support-desc': 'Human resources and recruitment, IT infrastructure, company procurement, and logistics.',
         'dept-hr-title': 'Human Resources Department',
@@ -629,12 +626,12 @@ const translations = {
         'sect-trans-services-desc': 'Contracts & Agreements, Hajj Transport, Umrah Transport, and Rental & Operations.',
         'sect-trans-depts-title': 'All Departments',
         'sect-trans-depts-desc': 'Support and operational departments for Specialized Transportation.',
-        'service-contracts-title': 'service Contracts & Agreements',
+        'service-contracts-title': 'Contracts & Agreements Service',
         'service-hajj-title': 'Hajj Transport Service',
         'service-hajj-desc': 'Monitoring Hajj pilgrim transport scheduling, route compliance, fleet readiness, and driver safety.',
         'service-umrah-title': 'Umrah Transport Service',
         'service-umrah-desc': 'Monitoring Umrah pilgrim transport scheduling, route compliance, fleet readiness, and passenger safety.',
-        'service-leasing-title': 'service Rental & Operations Services'
+        'service-leasing-title': 'Rental & Operations Service'
     }
 };
 
@@ -646,134 +643,55 @@ function safeSetText(id, text) {
 
 // language toggle and apply
 function toggleLanguage() {
-    const currentLang = document.documentElement.getAttribute('lang') === 'ar' ? 'en' : 'ar';
-    applyLanguage(currentLang);
-    localStorage.setItem('lang', currentLang);
+    const lang = document.documentElement.lang === 'ar' ? 'en' : 'ar';
+    localStorage.setItem('lang', lang);
+    applyLanguage(lang);
+
+    // Values, units, dates and charts are generated for one language, so draw them again, then
+    // reopen the current view: showView() is what writes its titles, banner and own charts.
+    const portal = window.PortalIntegration;
+    const openProject = portal ? portal.getOpenProject() : null;
+    if (portal) portal.rerender();
+    if (window.currentView && window.showView) {
+        const top = window.scrollY;
+        window.showView(window.currentView, true);
+        if (openProject) window.showProjectDetails(openProject);
+        else window.scrollTo(0, top);
+    }
 }
 
 function applyLanguage(lang) {
-    document.documentElement.setAttribute('lang', lang);
-    document.documentElement.setAttribute('dir', lang === 'en' ? 'ltr' : 'rtl');
-    
+    // Sets lang/dir and translates everything written in Arabic (see i18n.js); the elements below
+    // carry their own wording for each language.
+    RawahelI18n.setLanguage(lang);
+
     const dictionary = translations[lang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (dictionary[key]) el.innerText = dictionary[key];
+        if (dictionary[key]) el.textContent = dictionary[key];
     });
-    
-    // The live news ticker is generated text, not data-i18n markup, so it is rebuilt in the new language.
-    if (window.PortalIntegration && typeof window.PortalIntegration.refreshTicker === 'function') {
-        window.PortalIntegration.refreshTicker();
+
+    safeSetText('langToggleText', lang === 'en' ? 'العربية' : 'English');
+
+    if (window.flagsPieChart) {
+        window.flagsPieChart.options.plugins.legend.labels.font.family = RawahelI18n.chartFont();
+        window.flagsPieChart.data.labels = lang === 'en' ? ['Excellent 🟢', 'Good 🟡', 'Weak 🔴'] : ['ممتاز 🟢', 'جيد 🟡', 'ضعيف 🔴'];
+        window.flagsPieChart.update();
     }
 
-    const langTextEl = document.getElementById('langToggleText');
-    if (langTextEl) langTextEl.innerText = lang === 'en' ? 'العربية (AR)' : 'English (EN)';
-    
-    if (typeof Chart !== 'undefined') {
-        const fontName = lang === 'en' ? 'Outfit' : 'Tajawal';
-        if (window.flagsPieChart) {
-            window.flagsPieChart.options.plugins.legend.labels.font.family = fontName;
-            window.flagsPieChart.data.labels = lang === 'en' ? ['Excellent 🟢', 'Good 🟡', 'Poor 🔴'] : ['ممتاز 🟢', 'جيد 🟡', 'ضعيف 🔴'];
-            window.flagsPieChart.update();
-        }
-    }
-    
-    // Update view titles if dynamic view is active
-    if (window.currentView && (window.currentView.startsWith('dept-') || window.currentView.startsWith('service-') || ['contracts', 'hajj', 'leasing'].includes(window.currentView))) {
-        const titleText = document.getElementById('view-kpi-title-text');
-        const breadcrumbCurrent = document.getElementById('breadcrumb-current');
-        let deptNameAr = '';
-        let deptNameEn = '';
-        if (window.currentView === 'contracts') {
-            deptNameAr = 'إدارة العقود والاتفاقيات';
-            deptNameEn = 'Contracts & Agreements';
-        } else if (window.currentView === 'hajj') {
-            deptNameAr = 'إدارة الحج والعمرة للنقل';
-            deptNameEn = 'Hajj & Umrah Transport';
-        } else if (window.currentView === 'dept-tourism') {
-            deptNameAr = 'ادارة السياحة';
-            deptNameEn = 'Tourism Department';
-        } else if (window.currentView === 'dept-ops') {
-            deptNameAr = 'ادارة العمليات';
-            deptNameEn = 'Operations Department';
-        } else if (window.currentView === 'dept-commercial') {
-            deptNameAr = 'الادارة التجارية';
-            deptNameEn = 'Commercial Department';
-        } else if (window.currentView === 'dept-sales') {
-            deptNameAr = 'إدارة المبيعات';
-            deptNameEn = 'Sales Department';
-        } else if (window.currentView === 'dept-fleet') {
-            deptNameAr = 'ادارة الاسطول';
-            deptNameEn = 'Fleet Department';
-        } else if (window.currentView === 'dept-storage') {
-            deptNameAr = 'إدارة التخزين';
-            deptNameEn = 'Storage Department';
-        } else if (window.currentView === 'service-umrah-pilgrims') {
-            deptNameAr = 'المعتمرون - منصة العمرة';
-            deptNameEn = 'Umrah Portal - Pilgrims';
-        } else if (window.currentView === 'service-umrah-vouchers') {
-            deptNameAr = 'الفواتير - منصة العمرة';
-            deptNameEn = 'Umrah Portal - Vouchers';
-        } else if (window.currentView === 'dept-support') {
-            deptNameAr = 'ادارة خدمات الدعم (الموارد البشرية، تقنية المعلومات، المشتريات وخدمات الدعم )';
-            deptNameEn = 'Support Services Department (HR, IT, Procurement & Support)';
-        } else if (window.currentView === 'dept-hr') {
-            deptNameAr = 'إدارة الموارد البشرية';
-            deptNameEn = 'Human Resources Department';
-        } else if (window.currentView === 'dept-it') {
-            deptNameAr = 'إدارة تقنية المعلومات';
-            deptNameEn = 'Information Technology Department';
-        } else if (window.currentView === 'dept-procurement') {
-            deptNameAr = 'إدارة المشتريات والخدمات المساندة';
-            deptNameEn = 'Procurement & Support Services';
-        } else if (window.currentView === 'dept-finance') {
-            deptNameAr = 'الادارة المالية';
-            deptNameEn = 'Financial Department';
-        } else if (window.currentView === 'dept-strategy') {
-            deptNameAr = 'والاستراتيجية والاداء';
-            deptNameEn = 'Strategy & Performance Department';
-        } else if (window.currentView === 'dept-audit') {
-            deptNameAr = 'التدقيق الداخلي';
-            deptNameEn = 'Internal Audit Department';
-        } else if (window.currentView === 'dept-hse') {
-            deptNameAr = 'الصحة والسلامة والبيئة';
-            deptNameEn = 'Health, Safety & Environment (HSE)';
-        } else if (window.currentView === 'service-visa') {
-            deptNameAr = 'خدمة إصدار التأشيرات';
-            deptNameEn = 'Visa Issuance Service';
-        } else if (window.currentView === 'service-hotels') {
-            deptNameAr = 'خدمة حجز وإقامة الفنادق';
-            deptNameEn = 'Hotel Booking & Accommodation';
-        } else if (window.currentView === 'service-transport') {
-            deptNameAr = 'خدمة نقل المعتمرين';
-            deptNameEn = 'Pilgrim Transport Service';
-        } else if (window.currentView === 'service-hospitality') {
-            deptNameAr = 'خدمة الضيافة';
-            deptNameEn = 'Hospitality & Catering Service';
-        } else if (window.currentView === 'service-contracts') {
-            deptNameAr = 'خدمة العقود والاتفاقيات';
-            deptNameEn = 'Contracts & Agreements Service';
-        } else if (window.currentView === 'service-hajj-transport') {
-            deptNameAr = 'خدمة نقل الحجاج';
-            deptNameEn = 'Hajj Transport Service';
-        } else if (window.currentView === 'service-umrah-transport') {
-            deptNameAr = 'خدمة نقل المعتمرين';
-            deptNameEn = 'Umrah Transport Service';
-        } else if (window.currentView === 'service-leasing') {
-            deptNameAr = 'خدمة التأجير والتشغيل';
-            deptNameEn = 'Rental & Operations Service';
-        }
-        const currentName = lang === 'en' ? deptNameEn : deptNameAr;
-        if (titleText) titleText.innerText = currentName;
-        if (breadcrumbCurrent) breadcrumbCurrent.innerText = currentName;
-    } else if (window.currentView === 'departments') {
-        document.getElementById('header-main-title').innerText = lang === 'en' ? 'Company Departments' : 'كافة إدارات شركة رواحل';
-    } else if (window.currentView === 'overview') {
-        document.getElementById('header-main-title').innerText = lang === 'en' ? 'Performance Monitoring Dashboard' : 'نظام مراقبة الأداء لشركة رواحل المشاعر';
-    }
-    
     if (window.simulateKpiData) window.simulateKpiData(true);
 }
+
+// Side menu on phones and tablets, where it slides over the page instead of taking a column.
+function openSidebar() {
+    document.body.classList.add('sidebar-open');
+}
+
+function closeSidebar() {
+    document.body.classList.remove('sidebar-open');
+}
+window.closeSidebar = closeSidebar;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
 
 // Modal handling
 function openProfileModal() {
@@ -817,7 +735,7 @@ function openKpiGroupModal(flagType) {
         title = isEn ? 'Good Performance KPIs 🟡' : 'مؤشرات الأداء الجيد 🟡';
         indicatorClass = 'bg-amber-500';
     } else if (flagType === 'bad') {
-        title = isEn ? 'Poor Performance KPIs 🔴' : 'مؤشرات الأداء الضعيف 🔴';
+        title = isEn ? 'Weak Performance KPIs 🔴' : 'مؤشرات الأداء الضعيف 🔴';
         indicatorClass = 'bg-red-500 animate-pulse';
     }
 
@@ -905,7 +823,7 @@ function openKpiGroupModal(flagType) {
                     badgeIcon = isEn ? "🟡 Good" : "🟡 جيد";
                 } else if (item.flag === 'bad') {
                     badgeClass = "bg-rose-100 text-rose-700 border border-rose-200";
-                    badgeIcon = isEn ? "🔴 Poor" : "🔴 ضعيف";
+                    badgeIcon = isEn ? "🔴 Weak" : "🔴 ضعيف";
                 }
 
                 const itemHtml = `

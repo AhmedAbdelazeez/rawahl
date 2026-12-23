@@ -251,7 +251,7 @@ function applyFlagStyle(flagId, key, value) {
         el.innerText = isEn ? "🟡 Good" : "🟡 جيد";
         el.className = "text-xs font-black px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 shadow-3xs";
     } else {
-        el.innerText = isEn ? "🔴 Poor" : "🔴 ضعيف";
+        el.innerText = isEn ? "🔴 Weak" : "🔴 ضعيف";
         el.className = "text-xs font-black px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shadow-3xs animate-pulse";
     }
     window.kpiCurrentFlags[key] = flag;
@@ -508,6 +508,7 @@ function showView(viewName, isPopState) {
         }
     }
     window.currentView = viewName;
+    if (window.closeSidebar) window.closeSidebar();
     
     document.querySelectorAll('aside a').forEach(a => {
         a.classList.remove('bg-sidebar-active');
@@ -645,6 +646,17 @@ function showView(viewName, isPopState) {
     }
 }
 
+// Some KPI cards belong to two views and are rendered by both partials. Every lookup is by id, so
+// keep one of each: otherwise which copy is shown (and filled) depends on the views opened before.
+function dropDuplicateCards() {
+    const seen = new Set();
+    document.querySelectorAll('[id^="card-"]').forEach(card => {
+        if (seen.has(card.id)) card.remove();
+        else seen.add(card.id);
+    });
+}
+document.addEventListener('DOMContentLoaded', dropDuplicateCards);
+
 // Move card elements dynamically inside views
 function applyKpiFilters(viewName) {
     const isEn = document.documentElement.lang === 'en';
@@ -717,10 +729,10 @@ function applyKpiFilters(viewName) {
             }
         }
 
-        if (viewName === 'contracts' || viewName === 'service-contracts') sectorTitle = isEn ? 'service Contracts & Agreements' : 'خدمة العقود والاتفاقيات';
+        if (viewName === 'contracts' || viewName === 'service-contracts') sectorTitle = isEn ? 'Contracts & Agreements Service' : 'خدمة العقود والاتفاقيات';
         else if (viewName === 'hajj' || viewName === 'service-hajj-transport') sectorTitle = isEn ? 'Hajj Transport Service' : 'خدمة نقل الحجاج';
         else if (viewName === 'umrah' || viewName === 'service-umrah-transport') sectorTitle = isEn ? 'Umrah Transport Service' : 'خدمة نقل المعتمرين';
-        else if (viewName === 'leasing' || viewName === 'service-leasing') sectorTitle = isEn ? 'service Rental & Operations Services' : 'خدمة التاجير والتشغيل ';
+        else if (viewName === 'leasing' || viewName === 'service-leasing') sectorTitle = isEn ? 'Rental & Operations Service' : 'خدمة التأجير والتشغيل';
         else if (viewName === 'dept-tourism') sectorTitle = isEn ? 'Tourism Department' : 'ادارة السياحة';
         else if (viewName === 'dept-ops') sectorTitle = isEn ? 'Operations Department' : 'ادارة العمليات';
         else if (viewName === 'dept-commercial') sectorTitle = isEn ? 'Commercial Department' : 'الادارة التجارية';
@@ -732,7 +744,7 @@ function applyKpiFilters(viewName) {
         else if (viewName === 'dept-it') sectorTitle = isEn ? 'Information Technology Department' : 'إدارة تقنية المعلومات';
         else if (viewName === 'dept-procurement') sectorTitle = isEn ? 'Procurement & Support Services' : 'إدارة المشتريات والخدمات المساندة';
         else if (viewName === 'dept-finance') sectorTitle = isEn ? 'Financial Department' : 'الادارة المالية';
-        else if (viewName === 'dept-strategy') sectorTitle = isEn ? 'Strategy & Performance Department' : 'والاستراتيجية والاداء';
+        else if (viewName === 'dept-strategy') sectorTitle = isEn ? 'Strategy & Performance Department' : 'الاستراتيجية والأداء';
         else if (viewName === 'dept-audit') sectorTitle = isEn ? 'Internal Audit Department' : 'التدقيق الداخلي';
         else if (viewName === 'dept-hse') sectorTitle = isEn ? 'Health, Safety & Environment (HSE)' : 'الصحة والسلامة والبيئة';
         
@@ -749,6 +761,8 @@ function applyKpiFilters(viewName) {
 
         breadcrumbCurrent.innerText = sectorTitle;
         titleText.innerText = sectorTitle;
+        // The page header used to keep the title of whichever view was open before.
+        if (sectorTitle) safeSetText('header-main-title', sectorTitle);
     } else {
         breadcrumbContainer.classList.add('hidden');
     }
@@ -790,8 +804,8 @@ function applyKpiFilters(viewName) {
             backAction = "showView('transportation-services')";
             backText = isEn ? 'Back to Services' : 'العودة للخدمات';
         } else if (viewName === 'leasing' || viewName === 'service-leasing') {
-            badge = isEn ? 'Bus Leasing & Operations Services' : 'خدمة التاجير والتشغيل ';
-            title = isEn ? 'Rental & Operations Service - Operational Analysis' : 'خدمة التاجير والتشغيل  - التحليل التشغيلي';
+            badge = isEn ? 'Bus Leasing & Operations Services' : 'خدمة التأجير والتشغيل';
+            title = isEn ? 'Rental & Operations Service - Operational Analysis' : 'خدمة التأجير والتشغيل - التحليل التشغيلي';
             desc = isEn ? 'Monitoring daily rental fleet utilization, revenue per bus, and maintenance schedules.' : 'متابعة جاهزية أسطول الحافلات اليومية ونسب استغلال المقاعد وجداول الصيانة الدورية للتأجير.';
             backAction = "showView('transportation-services')";
             backText = isEn ? 'Back to Services' : 'العودة للخدمات';
@@ -862,7 +876,7 @@ function applyKpiFilters(viewName) {
             if (viewName === 'dept-finance') {
                 badge = isEn ? 'Finance Department' : 'الإدارة المالية';
                 title = isEn ? 'Finance Department - Operational Analysis' : 'الإدارة المالية - التحليل التشغيلي';
-                desc = isEn ? 'Monitoring revenue growth, EBITDA margin, cash flows, and return on assets.' : 'الإيرادات والربحية والتدفقات النقدية التشغيلية والعائد الكلي على الأصول المالية.';
+                desc = isEn ? 'Revenue, expenses and profit year to date, with cash, receivables and payables at the latest balance date.' : 'الإيرادات والمصروفات والأرباح من بداية السنة، والنقد والذمم المدينة والدائنة في آخر تاريخ للأرصدة.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-commercial') {
@@ -921,7 +935,7 @@ function applyKpiFilters(viewName) {
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
             } else if (viewName === 'dept-strategy') {
                 badge = isEn ? 'Strategy & Performance Department' : 'إدارة الاستراتيجية والأداء';
-                title = isEn ? 'Strategy & Performance - Operational Analysis' : 'والاستراتيجية والاداء - التحليل التشغيلي';
+                title = isEn ? 'Strategy & Performance - Operational Analysis' : 'الاستراتيجية والأداء - التحليل التشغيلي';
                 desc = isEn ? 'Monitoring strategic goal achievement, PMO initiatives, and corporate governance.' : 'تحقيق الأهداف الاستراتيجية، مبادرات مكتب إدارة المشاريع PMO، ومتابعة نضج الأداء المؤسسي.';
                 backAction = deptBackAction;
                 backText = isEn ? 'Back to Departments' : 'العودة للإدارات';
@@ -982,7 +996,7 @@ function applyKpiFilters(viewName) {
         'service-hospitality': { revenue: '10.1', growth: '+15.2%', achievement: '92%', transactions: '70,400' }
     };
     const currentExec = execData[viewName] || { revenue: '0.0', growth: '0%', achievement: '0%', transactions: '0' };
-    safeSetText('exec-top-revenue-val', currentExec.revenue + ' ' + (isEn ? 'M SAR' : 'مليون ر.س'));
+    safeSetText('exec-top-revenue-val', isEn ? `SAR ${currentExec.revenue}M` : currentExec.revenue + ' مليون ر.س');
     safeSetText('exec-top-growth-val', currentExec.growth);
     safeSetText('exec-top-achievement-val', currentExec.achievement);
     safeSetText('exec-top-transactions-val', currentExec.transactions + ' ' + (isEn ? 'ops' : 'عملية'));
@@ -1021,6 +1035,17 @@ function applyKpiFilters(viewName) {
     setTimeout(() => { buildSectorChart(viewName); }, 80);
 }
 
+// Splits a long KPI name over several lines so chart labels stay level instead of being rotated.
+function wrapChartLabel(name) {
+    const lines = [];
+    name.trim().split(/\s+/).forEach(word => {
+        const last = lines[lines.length - 1];
+        if (last !== undefined && (last + ' ' + word).length <= 16) lines[lines.length - 1] = last + ' ' + word;
+        else lines.push(word);
+    });
+    return lines;
+}
+
 // Build comparative chart for sector
 function buildSectorChart(sectorKey) {
     if (typeof Chart === 'undefined') return;
@@ -1031,7 +1056,7 @@ function buildSectorChart(sectorKey) {
         if (window.sectorChartInstance) window.sectorChartInstance.destroy();
         const ctx = canvas.getContext('2d');
         const isEn = document.documentElement.lang === 'en';
-        const fontName = isEn ? 'Outfit' : 'Tajawal';
+        const fontName = RawahelI18n.chartFont();
 
         const allowedKpis = sectorMapping[sectorKey] || [];
         const chartLabels = [];
@@ -1042,17 +1067,18 @@ function buildSectorChart(sectorKey) {
 
         allowedKpis.forEach(key => {
             const elVal = document.getElementById(`val-${key}`);
-            if (elVal) {
+            // Only indicators with a target can be compared; the rest used to be drawn as a made-up 120%.
+            if (elVal && kpiSettings[key]) {
                 const valText = elVal.innerText;
                 const valNum = parseFloat(valText.replace(/[^0-9.]/g, '')) || 0;
                 
                 let kpiName = key;
-                const cardTitle = document.querySelector(`#card-${key} span[data-i18n]`);
+                const cardTitle = document.querySelector(`#card-${key} span[data-i18n]`) || document.querySelector(`#card-${key} span`);
                 if (cardTitle) kpiName = cardTitle.innerText;
 
-                chartLabels.push(kpiName);
+                chartLabels.push(wrapChartLabel(kpiName));
                 
-                const targetVal = kpiSettings[key] ? kpiSettings[key].target : 0;
+                const targetVal = kpiSettings[key].target;
                 const unit = valText.replace(/[0-9.,\-+]/g, '').trim();
 
                 const isInverse = ['hse-ltifr', 'hse-accidents', 'visa-processing-time', 'hotel-cancel-rate', 'comp-open-violations', 'comp-resolution-time', 'comp-critical-violations', 'expense-ratio', 'visa-data-error-rate', 'visa-complaints-rate', 'hotel-overbooking-incidents', 'meal-waste-percentage', 'hospitality-complaints', 'ops-d-15', 'ops-d-16', 'ops-d-17', 'ops-d-20', 'ops-d-21', 'ops-d-22', 'ops-d-23', 'ops-d-29', 'hse-d-15', 'critical-findings-count', 'hr-turnover', 'it-ticket-time', 'it-incidents', 'proc-cycle'].includes(key);
@@ -1072,9 +1098,16 @@ function buildSectorChart(sectorKey) {
                 targetData.push(100);
                 
                 originalActuals.push(valText);
-                originalTargets.push(targetVal.toLocaleString() + (unit ? ' ' + unit : ''));
+                originalTargets.push(targetVal.toLocaleString('en-US') + (unit ? ' ' + unit : ''));
             }
         });
+
+        const chartContainer = document.getElementById('sector-chart-container');
+        chartContainer.classList.toggle('hidden', chartLabels.length === 0);
+        if (chartLabels.length === 0) return;
+        // Side-by-side columns leave no room for their names on a phone, so the bars lie down there.
+        const horizontal = canvas.parentElement.clientWidth < 640;
+        canvas.parentElement.style.height = horizontal ? Math.max(260, chartLabels.length * 62 + 70) + 'px' : '';
 
         const actualGradient = ctx.createLinearGradient(0, 0, 0, 400);
         actualGradient.addColorStop(0, '#b0841a');
@@ -1110,8 +1143,9 @@ function buildSectorChart(sectorKey) {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                indexAxis: horizontal ? 'y' : 'x',
                 plugins: {
-                    legend: { labels: { color: '#0f172a', font: { family: fontName, size: 11, weight: 'bold' } } },
+                    legend: { labels: { color: '#0f172a', font: { family: fontName, size: 12, weight: 'bold' } } },
                     tooltip: {
                         callbacks: {
                             label: function(context) {
@@ -1126,7 +1160,7 @@ function buildSectorChart(sectorKey) {
                     }
                 },
                 scales: {
-                    y: { 
+                    [horizontal ? 'x' : 'y']: { 
                         grid: { color: 'rgba(0, 0, 0, 0.06)' }, 
                         ticks: { 
                             color: '#1e293b', 
@@ -1136,9 +1170,9 @@ function buildSectorChart(sectorKey) {
                             }
                         } 
                     },
-                    x: { 
+                    [horizontal ? 'y' : 'x']: { 
                         grid: { color: 'rgba(0, 0, 0, 0.03)' }, 
-                        ticks: { color: '#1e293b', font: { family: fontName, size: 10, weight: 'bold' } } 
+                        ticks: { color: '#1e293b', autoSkip: false, font: { family: fontName, size: 11, weight: 'bold' } } 
                     }
                 }
             }
@@ -1182,7 +1216,7 @@ window.simulateKpiData = function(initial) {
     if (!data) return;
 
     const isEn = document.documentElement.lang === 'en';
-    const sarUnit = isEn ? 'M SAR' : 'مليون ر.س';
+    const sarMillions = v => isEn ? `SAR ${v}M` : `${v} مليون ر.س`;
 
     // 1. Reading config values
     const revGrowthNum = data.revenueGrowth;
@@ -1276,9 +1310,9 @@ window.simulateKpiData = function(initial) {
     const currentRevenue = parseFloat((baseRevenue * (1 + revGrowthNum / 100)).toFixed(1));
 
     // 2. Injecting values inside HTML elements
-    safeSetText('val-rev-growth', currentRevenue + ' ' + sarUnit);
+    safeSetText('val-rev-growth', sarMillions(currentRevenue));
     safeSetText('val-ebitda', ebitda + '%');
-    safeSetText('val-cashflow', cashflow + (isEn ? ' M' : ' مليون ر.س'));
+    safeSetText('val-cashflow', sarMillions(cashflow));
     safeSetText('val-roa', roa + '%');
     safeSetText('val-cust-ret', custRet + '%');
     safeSetText('val-nps', nps);
@@ -1321,7 +1355,7 @@ window.simulateKpiData = function(initial) {
     // Pilgrim Services HTML Inject
     safeSetText('val-visa-processing-time', visaProcessingTime + (isEn ? ' hrs' : ' ساعة'));
     safeSetText('val-visa-approval-rate', visaApprovalRate + '%');
-    safeSetText('val-visa-count', visaCount.toLocaleString());
+    safeSetText('val-visa-count', visaCount.toLocaleString('en-US'));
     safeSetText('val-hotel-occupancy', hotelOccupancy + '%');
     safeSetText('val-hotel-cancel-rate', hotelCancelRate + '%');
     safeSetText('val-hotel-rating', hotelRating + '%');
@@ -1336,7 +1370,7 @@ window.simulateKpiData = function(initial) {
     safeSetText('val-visa-integration-uptime', visaIntegrationUptime + '%');
     safeSetText('val-visa-data-error-rate', visaDataErrorRate + '%');
     safeSetText('val-visa-complaints-rate', visaComplaintsRate + '%');
-    safeSetText('val-hotel-average-room-rate', hotelAverageRoomRate + (isEn ? ' SAR' : ' ر.س'));
+    safeSetText('val-hotel-average-room-rate', isEn ? `SAR ${Number(hotelAverageRoomRate).toLocaleString('en-US')}` : `${Number(hotelAverageRoomRate).toLocaleString('en-US')} ر.س`);
     safeSetText('val-hotel-overbooking-incidents', hotelOverbookingIncidents);
     safeSetText('val-hotel-contract-compliance', hotelContractCompliance + '%');
     safeSetText('val-pilgrim-bus-maintenance-adherence', pilgrimBusMaintenanceAdherence + '%');
@@ -1354,7 +1388,7 @@ window.simulateKpiData = function(initial) {
     safeSetText('val-hajj-safety-training-rate', hajjSafetyTrainingRate + '%');
     
     safeSetText('val-rental-fleet-utilization', rentalFleetUtilization + '%');
-    safeSetText('val-rental-revenue-per-bus', rentalRevenuePerBus + (isEn ? ' SAR' : ' ر.س'));
+    safeSetText('val-rental-revenue-per-bus', isEn ? `SAR ${Number(rentalRevenuePerBus).toLocaleString('en-US')}` : `${Number(rentalRevenuePerBus).toLocaleString('en-US')} ر.س`);
     safeSetText('val-rental-contract-satisfaction', rentalContractSatisfaction + '%');
     safeSetText('val-rental-maintenance-adherence', rentalMaintenanceAdherence + '%');
     safeSetText('val-rental-safety-compliance', rentalSafetyCompliance + '%');
@@ -1383,7 +1417,7 @@ window.simulateKpiData = function(initial) {
     safeSetText('val-hse-d-15', hseD15 + (isEn ? ' violations' : ' مخالفة'));
 
     // Overview Home page summary indicators
-    safeSetText('val-rev-growth-sum', currentRevenue + ' ' + sarUnit);
+    safeSetText('val-rev-growth-sum', sarMillions(currentRevenue));
     safeSetText('val-ebitda-sum', ebitda + '%');
     safeSetText('val-fleet-ready-sum', fleetReady + '%');
     safeSetText('val-nps-sum', nps);
@@ -1607,7 +1641,7 @@ window.simulateKpiData = function(initial) {
         const targetVal = kpiSettings[key].target;
         let unitStr = '';
         if (['rev-growth', 'cashflow'].includes(key)) {
-            unitStr = isEn ? ' M' : ' مليون ر.س';
+            unitStr = isEn ? 'M' : ' مليون ر.س';
         } else if (['ops-d-15', 'ops-d-16', 'ops-d-21', 'ops-d-22', 'ops-d-23'].includes(key)) {
             unitStr = isEn ? ' mins' : ' دقيقة';
         } else if (['ops-d-29', 'hse-d-15'].includes(key)) {
@@ -1626,10 +1660,10 @@ window.simulateKpiData = function(initial) {
             unitStr = '%';
         }
         
-        safeSetText(`target-val-${key}`, targetVal + unitStr);
+        safeSetText(`target-val-${key}`, unitStr === ' SAR' ? `SAR ${Number(targetVal).toLocaleString('en-US')}` : targetVal + unitStr);
     });
 
-    safeSetText('target-val-rev-growth-sum', kpiSettings['rev-growth'].target + (isEn ? ' M' : ' مليون ر.س'));
+    safeSetText('target-val-rev-growth-sum', kpiSettings['rev-growth'].target + (isEn ? 'M' : ' مليون ر.س'));
     safeSetText('target-val-ebitda-sum', kpiSettings['ebitda'].target + '%');
     safeSetText('target-val-fleet-ready-sum', kpiSettings['fleet-ready'].target + '%');
     safeSetText('target-val-nps-sum', kpiSettings['nps'].target);
@@ -1666,6 +1700,9 @@ window.simulateKpiData = function(initial) {
             window.flagsPieChart.update();
         } catch (e) { console.error(e); }
     }
+
+    // The new-contracts card also has a live figure from the ERP: it wins over the default above.
+    if (window.PortalIntegration) window.PortalIntegration.renderCommercialKpis();
 };
 
 // Bootstrap page events
@@ -1690,7 +1727,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#0f172a', font: { family: 'Tajawal', size: 10 } } } }
+                    plugins: { legend: { position: 'bottom', labels: { color: '#0f172a', font: { family: RawahelI18n.chartFont(), size: 11 } } } }
                 }
             });
         } catch (e) { console.error(e); }

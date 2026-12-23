@@ -36,8 +36,6 @@
     
     <!-- FontAwesome 6 icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Google Fonts: Tajawal (Arabic) and Outfit (English) -->
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- AOS Library for animations (self-hosted - see note by the <script> tag below) -->
@@ -47,6 +45,7 @@
     <link rel="stylesheet" href="~/css/dashboard/common.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard/transportation.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard/tourism.css" asp-append-version="true" />
+    <partial name="_LocalizationHead" />
 </head>
 <body class="antialiased selection:bg-[#b0841a] selection:text-white">
 
@@ -60,7 +59,7 @@
         <partial name="Dashboard/Shared/_Sidebar" />
 
         <!-- Main Content Area -->
-        <main class="flex-1 min-h-screen flex flex-col p-4 sm:p-6 lg:p-8 overflow-x-hidden pt-20 text-slate-800">
+        <main class="dashboard-main flex-1 min-w-0 min-h-screen flex flex-col p-3 sm:p-6 xl:p-8 overflow-x-hidden text-slate-800">
             
             <!-- Top Header Navbar Panel -->
             <partial name="Dashboard/Shared/_Header" />

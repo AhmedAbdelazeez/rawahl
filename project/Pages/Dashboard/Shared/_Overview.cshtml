@@ -5,7 +5,7 @@
     <!-- Two Large Executive Cards Section -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 text-start" data-aos="fade-up">
         <!-- Card 1: Specialized Transportation & Corporate Identity (شركة رواحل المشاعر) -->
-        <div onclick="showView('sectors')" class="glass-card p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[420px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
+        <div onclick="showView('sectors')" class="glass-card p-5 sm:p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[17rem] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
             <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#b0841a]/5 rounded-full blur-2xl group-hover:bg-[#b0841a]/10 transition-colors"></div>
             <div class="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-[#b0841a]/10 to-transparent rounded-br-full"></div>
             <div>
@@ -22,7 +22,7 @@
                 <p class="text-sm text-slate-600 font-semibold mt-4 leading-relaxed" data-i18n="company-desc-main">بوابة القيادة والمؤشرات التنفيذية الموحدة لشركة رواحل المشاعر للنقل التخصصي والتشغيل والخدمات اللوجستية.</p>
                 
                 <!-- Group Financial Summary -->
-                <div class="grid grid-cols-3 gap-4 mt-8 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/60 backdrop-blur-sm">
+                <div class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-4 mt-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/60 backdrop-blur-sm">
                     <div>
                         <span class="text-[10px] text-slate-500 block font-bold" data-i18n="label-group-revenue">إجمالي إيراد المجموعة</span>
                         <span class="text-lg font-black text-slate-950 mt-1 block">232.0 <span class="text-xs font-bold text-slate-500" data-i18n="unit-million">مليون</span></span>
@@ -37,22 +37,22 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-between items-center">
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-3 justify-between items-center">
                 <div class="flex items-center gap-3">
                     <svg class="w-28 h-10 text-[#b0841a]" viewBox="0 0 100 30" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M0,25 Q15,10 30,15 T60,5 T90,12 T100,2" />
                     </svg>
                     <span class="text-xs text-[#b0841a] font-black" data-i18n="trend-stable">أداء تصاعدي 📈</span>
                 </div>
-                <button onclick="showView('sectors')" class="px-6 py-3 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                <button onclick="showView('sectors')" class="px-6 py-3 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
                     <span data-i18n="btn-access-portal">عرض القطاعات</span>
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i class="fa-solid fa-chevron-left ltr:rotate-180"></i>
                 </button>
             </div>
         </div>
 
         <!-- Card 2: General Information & Tourism Summary (معلومات عامة) -->
-        <div onclick="showView('pilgrim-sector')" class="glass-card p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[420px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
+        <div onclick="showView('pilgrim-sector')" class="glass-card p-5 sm:p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[17rem] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
             <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#b0841a]/5 rounded-full blur-2xl group-hover:bg-[#b0841a]/10 transition-colors"></div>
             <div class="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-[#b0841a]/10 to-transparent rounded-br-full"></div>
             <div>
@@ -117,7 +117,7 @@
                 </div>
                 *@
             </div>
-            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-between items-center">
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-3 justify-between items-center">
                 <div class="flex items-center gap-3">
                     @* Commented out: fixed demo numbers, not from uploaded data. Delete this line and the closing marker below to show them again.
                     <svg class="w-28 h-10 text-emerald-600" viewBox="0 0 100 30" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -126,9 +126,9 @@
                     <span class="text-xs text-emerald-600 font-black" data-i18n="trend-accelerating">نمو متسارع 🚀</span>
                     *@
                 </div>
-                <button onclick="showView('pilgrim-sector')" class="px-6 py-3 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                <button onclick="showView('pilgrim-sector')" class="px-6 py-3 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
                     <span data-i18n="btn-access-portal">الدخول للمنصة</span>
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i class="fa-solid fa-chevron-left ltr:rotate-180"></i>
                 </button>
             </div>
         </div>

@@ -26,8 +26,10 @@
             background-repeat: no-repeat;
         }
     </style>
+    <partial name="_LocalizationHead" />
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body class="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
+    <partial name="_LanguageButton" />
     <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/20 overflow-hidden transition-all duration-300 hover:shadow-gold-brand/20">
         <!-- Logo Area -->
         <div class="px-8 pt-8 pb-4 text-center">
@@ -42,7 +44,7 @@
         <form method="post" class="px-8 pb-8 space-y-6">
             @if (!ViewData.ModelState.IsValid)
             {
-                <div class="p-4 bg-red-50 border-r-4 border-red-500 rounded-lg text-red-700 text-sm">
+                <div class="p-4 bg-red-50 border-s-4 border-red-500 rounded-lg text-red-700 text-sm">
                     <div asp-validation-summary="All" class="list-none space-y-1"></div>
                 </div>
             }
@@ -50,11 +52,11 @@
             <div class="space-y-2">
                 <label asp-for="Input.Email" class="text-sm font-semibold text-slate-700 block">البريد الإلكتروني</label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                    <div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400">
                         <i class="fas fa-envelope"></i>
                     </div>
                     <input asp-for="Input.Email" type="email" placeholder="example@rawahil.com.sa" dir="ltr" 
-                           class="w-full pr-10 pl-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition duration-200 text-slate-800 text-sm" />
+                           class="w-full px-10 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition duration-200 text-slate-800 text-sm" />
                 </div>
                 <span asp-validation-for="Input.Email" class="text-xs text-red-500"></span>
             </div>
@@ -62,11 +64,11 @@
             <div class="space-y-2">
                 <label asp-for="Input.Password" class="text-sm font-semibold text-slate-700 block">كلمة المرور</label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                    <div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400">
                         <i class="fas fa-lock"></i>
                     </div>
                     <input asp-for="Input.Password" type="password" placeholder="••••••••" dir="ltr"
-                           class="w-full pr-10 pl-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition duration-200 text-slate-800 text-sm" />
+                           class="w-full px-10 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition duration-200 text-slate-800 text-sm" />
                 </div>
                 <span asp-validation-for="Input.Password" class="text-xs text-red-500"></span>
             </div>
@@ -74,13 +76,13 @@
             <div class="flex items-center justify-between">
                 <label class="flex items-center text-sm text-slate-600 cursor-pointer">
                     <input asp-for="Input.RememberMe" type="checkbox" 
-                           class="rounded border-slate-300 text-[#b0841a] focus:ring-[#b0841a] ml-2 h-4 w-4" />
+                           class="rounded border-slate-300 text-[#b0841a] focus:ring-[#b0841a] me-2 h-4 w-4" />
                     تذكرني على هذا الجهاز
                 </label>
             </div>
 
-            <button type="submit" class="w-full py-3 px-4 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:from-[#c2962b] hover:to-[#9e761d] active:scale-[0.98] transition-all duration-150 cursor-pointer">
-                <i class="fas fa-sign-in-alt ml-2"></i> تسجيل الدخول
+            <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:from-[#c2962b] hover:to-[#9e761d] active:scale-[0.98] transition-all duration-150 cursor-pointer">
+                <i class="fas fa-sign-in-alt me-2"></i> تسجيل الدخول
             </button>
         </form>
 

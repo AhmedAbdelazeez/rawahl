@@ -46,9 +46,9 @@ async function fetchMohuDiversity() {
         data.forEach(d => { natCounts[d.nationality] = (natCounts[d.nationality] || 0) + d.pilgrimCount; });
         const topNationality = Object.keys(natCounts).sort((a,b) => natCounts[b] - natCounts[a])[0] || 'غير محدد';
 
-        document.getElementById('val-mohu-div-1').innerText = totalGroups.toLocaleString();
-        document.getElementById('val-mohu-div-2').innerText = totalPilgrims.toLocaleString();
-        document.getElementById('val-mohu-div-3').innerText = avgPrice.toLocaleString(undefined, {maximumFractionDigits: 2});
+        document.getElementById('val-mohu-div-1').innerText = totalGroups.toLocaleString('en-US');
+        document.getElementById('val-mohu-div-2').innerText = totalPilgrims.toLocaleString('en-US');
+        document.getElementById('val-mohu-div-3').innerText = avgPrice.toLocaleString('en-US', {maximumFractionDigits: 2});
         document.getElementById('val-mohu-div-4').innerText = vipPercent + '%';
         document.getElementById('val-mohu-div-5').innerText = ecoPercent + '%';
         document.getElementById('val-mohu-div-6').innerText = topNationality;
@@ -78,12 +78,12 @@ async function fetchMohuExperience() {
         const fiveStarCount = data.filter(d => d.rating === 5).length;
         const fiveStarPercent = totalFeedbacks > 0 ? Math.round((fiveStarCount / totalFeedbacks) * 100) : 0;
 
-        document.getElementById('val-mohu-exp-1').innerText = totalFeedbacks.toLocaleString();
+        document.getElementById('val-mohu-exp-1').innerText = totalFeedbacks.toLocaleString('en-US');
         document.getElementById('val-mohu-exp-2').innerText = avgRating.toFixed(1);
         document.getElementById('val-mohu-exp-3').innerText = complaintPercent + '%';
         document.getElementById('val-mohu-exp-4').innerText = avgWait.toFixed(1);
-        document.getElementById('val-mohu-exp-5').innerText = housingCount.toLocaleString();
-        document.getElementById('val-mohu-exp-6').innerText = transportCount.toLocaleString();
+        document.getElementById('val-mohu-exp-5').innerText = housingCount.toLocaleString('en-US');
+        document.getElementById('val-mohu-exp-6').innerText = transportCount.toLocaleString('en-US');
         document.getElementById('val-mohu-exp-7').innerText = fiveStarPercent + '%';
 
         if (typeof buildSectorChart === 'function') buildSectorChart('service-mohu-experience');
@@ -108,13 +108,13 @@ async function fetchMohuCompliance() {
         const avgScore = totalViolations > 0 ? data.reduce((sum, d) => sum + d.committeeEvaluationScore, 0) / totalViolations : 0;
         const totalAffected = data.reduce((sum, d) => sum + d.affectedPilgrimsCount, 0);
 
-        document.getElementById('val-mohu-comp-1').innerText = totalViolations.toLocaleString();
-        document.getElementById('val-mohu-comp-2').innerText = totalPenalty.toLocaleString();
-        document.getElementById('val-mohu-comp-3').innerText = avgPenalty.toLocaleString(undefined, {maximumFractionDigits: 0});
-        document.getElementById('val-mohu-comp-4').innerText = closedCount.toLocaleString();
-        document.getElementById('val-mohu-comp-5').innerText = openCount.toLocaleString();
+        document.getElementById('val-mohu-comp-1').innerText = totalViolations.toLocaleString('en-US');
+        document.getElementById('val-mohu-comp-2').innerText = totalPenalty.toLocaleString('en-US');
+        document.getElementById('val-mohu-comp-3').innerText = avgPenalty.toLocaleString('en-US', {maximumFractionDigits: 0});
+        document.getElementById('val-mohu-comp-4').innerText = closedCount.toLocaleString('en-US');
+        document.getElementById('val-mohu-comp-5').innerText = openCount.toLocaleString('en-US');
         document.getElementById('val-mohu-comp-6').innerText = avgScore.toFixed(1) + '%';
-        document.getElementById('val-mohu-comp-7').innerText = totalAffected.toLocaleString();
+        document.getElementById('val-mohu-comp-7').innerText = totalAffected.toLocaleString('en-US');
 
         if (typeof buildSectorChart === 'function') buildSectorChart('service-mohu-compliance');
     } catch(err) {
@@ -140,15 +140,15 @@ async function fetchMohuData() {
         let lastUpdate = '--';
         if(totalPermits > 0) {
             const latest = new Date(Math.max(...data.map(d => new Date(d.verificationDate))));
-            lastUpdate = latest.toLocaleDateString();
+            lastUpdate = latest.toLocaleDateString(RawahelI18n.locale());
         }
 
-        document.getElementById('val-mohu-data-1').innerText = totalPermits.toLocaleString();
+        document.getElementById('val-mohu-data-1').innerText = totalPermits.toLocaleString('en-US');
         document.getElementById('val-mohu-data-2').innerText = totalPermits > 0 ? Math.round((portMatchedCount/totalPermits)*100) + '%' : '0%';
         document.getElementById('val-mohu-data-3').innerText = totalPermits > 0 ? Math.round((dateMatchedCount/totalPermits)*100) + '%' : '0%';
         document.getElementById('val-mohu-data-4').innerText = totalPermits > 0 ? Math.round((housingMatchedCount/totalPermits)*100) + '%' : '0%';
-        document.getElementById('val-mohu-data-5').innerText = fullyCompliant.toLocaleString();
-        document.getElementById('val-mohu-data-6').innerText = nonCompliant.toLocaleString();
+        document.getElementById('val-mohu-data-5').innerText = fullyCompliant.toLocaleString('en-US');
+        document.getElementById('val-mohu-data-6').innerText = nonCompliant.toLocaleString('en-US');
         document.getElementById('val-mohu-data-7').innerText = lastUpdate;
 
         if (typeof buildSectorChart === 'function') buildSectorChart('service-mohu-data');

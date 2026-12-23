@@ -1,0 +1,830 @@
+{
+  "project/.claude/launch.json": {
+    "mtime": 1794135257.8181734,
+    "seen": 1794135262.3976343,
+    "ast_hash": "a979102a466483522925195d86d6993f",
+    "semantic_hash": ""
+  },
+  "project/.claude/settings.local.json": {
+    "mtime": 1794135257.8251734,
+    "seen": 1794135262.3976388,
+    "ast_hash": "cfe494fab2e8590974efd803a2db74a1",
+    "semantic_hash": ""
+  },
+  "project/Controllers/DashboardDataController.cs": {
+    "mtime": 1794135257.8531735,
+    "seen": 1794135262.397641,
+    "ast_hash": "30fffc74c3b742b8cacb4b6d56caba23",
+    "semantic_hash": ""
+  },
+  "project/Data/ApplicationDbContext.cs": {
+    "mtime": 1794135257.8681734,
+    "seen": 1794135262.3976429,
+    "ast_hash": "44c2fb5e25ad74695b76d7d5b1151592",
+    "semantic_hash": ""
+  },
+  "project/Data/IdentitySeeder.cs": {
+    "mtime": 1794135257.8821733,
+    "seen": 1794135262.3976443,
+    "ast_hash": "7db78f71f65af6fc1106b35f046ff0d3",
+    "semantic_hash": ""
+  },
+  "project/Migrations/20260613215907_AddIdentityUserManagement.Designer.cs": {
+    "mtime": 1794135257.9241734,
+    "seen": 1794135262.3976457,
+    "ast_hash": "57ed8485e3db740ed1ae3fb1134014b2",
+    "semantic_hash": ""
+  },
+  "project/Migrations/20260613215907_AddIdentityUserManagement.cs": {
+    "mtime": 1794135257.9021733,
+    "seen": 1794135262.3976476,
+    "ast_hash": "58ac9be54f51e6773d2ae2f73bcde962",
+    "semantic_hash": ""
+  },
+  "project/Migrations/ApplicationDbContextModelSnapshot.cs": {
+    "mtime": 1794135257.9331734,
+    "seen": 1794135262.397649,
+    "ast_hash": "6d9e09abceb4f7b1d963790bdf5fa229",
+    "semantic_hash": ""
+  },
+  "project/Models/ApplicationUser.cs": {
+    "mtime": 1794135257.9631734,
+    "seen": 1794135262.3976507,
+    "ast_hash": "0abd23f58d7197e4210175fb2d3af63b",
+    "semantic_hash": ""
+  },
+  "project/Models/ApplicationUserDepartment.cs": {
+    "mtime": 1794135257.9751735,
+    "seen": 1794135262.3976521,
+    "ast_hash": "4e8c753162a5abaf6e2313815613be8c",
+    "semantic_hash": ""
+  },
+  "project/Models/Department.cs": {
+    "mtime": 1794135257.9841733,
+    "seen": 1794135262.3976538,
+    "ast_hash": "0d7024cb4aa8f3a06020678e020594d5",
+    "semantic_hash": ""
+  },
+  "project/Models/PortalDtos.cs": {
+    "mtime": 1794135258.0051734,
+    "seen": 1794135262.3976555,
+    "ast_hash": "7c03825ee3cf4d393b9571667c136389",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/AccessDenied.cshtml": {
+    "mtime": 1794135258.0721734,
+    "seen": 1794135262.3976572,
+    "ast_hash": "8ab8b608d5e0c3ac1af1cfc8580be6d3",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/AccessDenied.cshtml.cs": {
+    "mtime": 1794135258.0911734,
+    "seen": 1794135262.3976586,
+    "ast_hash": "10f44dfa0f504530cc0f65d7df1f2eec",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/Login.cshtml": {
+    "mtime": 1794135258.1161733,
+    "seen": 1794135262.3976603,
+    "ast_hash": "4b5219511a47fea34ab8f40ccd256ac1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/Login.cshtml.cs": {
+    "mtime": 1794135258.1361735,
+    "seen": 1794135262.3976617,
+    "ast_hash": "be115bd6c63cc2b6ef2d441247287dfb",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/Logout.cshtml": {
+    "mtime": 1794135258.1581733,
+    "seen": 1794135262.397663,
+    "ast_hash": "f4d7d1715dcdf43be6563b143dfed34b",
+    "semantic_hash": ""
+  },
+  "project/Pages/Account/Logout.cshtml.cs": {
+    "mtime": 1794135258.1831734,
+    "seen": 1794135262.3976648,
+    "ast_hash": "bf40557b8d22f8cdc7e52127c3534a0d",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_DepartmentsGrid.cshtml": {
+    "mtime": 1794135258.2271733,
+    "seen": 1794135262.3976662,
+    "ast_hash": "b240342ac16f57eed6953bfa95a3e931",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_Header.cshtml": {
+    "mtime": 1794135258.2381735,
+    "seen": 1794135262.397668,
+    "ast_hash": "47cc254d08752ca48cf6464e9b8a6611",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_KpiDashboard.cshtml": {
+    "mtime": 1794135258.2481735,
+    "seen": 1794135262.3976693,
+    "ast_hash": "9d9948a470789f87dab6b939ddaacd93",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_Modals.cshtml": {
+    "mtime": 1794135258.2741733,
+    "seen": 1794135262.397671,
+    "ast_hash": "bd4af72bc8e75a1d4eee93d786948af8",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_Overview.cshtml": {
+    "mtime": 1794135258.2841735,
+    "seen": 1794135262.3976746,
+    "ast_hash": "4f1f0b02f1eca19d3ec5538123e5d18d",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_SectorsGrid.cshtml": {
+    "mtime": 1794135258.2941735,
+    "seen": 1794135262.397676,
+    "ast_hash": "768edd83c630f1c92811c2999bf27031",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_Sidebar.cshtml": {
+    "mtime": 1794135258.3241735,
+    "seen": 1794135262.3976777,
+    "ast_hash": "edb38cb169058824484c3bb4283b0c4a",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Shared/_Ticker.cshtml": {
+    "mtime": 1794135258.3581734,
+    "seen": 1794135262.3976789,
+    "ast_hash": "88a817726be7669e29aea06530d47d39",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Storage.cshtml": {
+    "mtime": 1794135258.3741734,
+    "seen": 1794135262.3976803,
+    "ast_hash": "1614c7e4d1540aead603878fdebc1cb2",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Storage.cshtml.cs": {
+    "mtime": 1794135258.4001734,
+    "seen": 1794135262.397682,
+    "ast_hash": "86ed3cd7ee4fe811aa5ae7f5b1567285",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_MohuCompliance.cshtml": {
+    "mtime": 1794135258.4471734,
+    "seen": 1794135262.3976836,
+    "ast_hash": "aa920e2d0e016434b866449e63fe5ebc",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_MohuData.cshtml": {
+    "mtime": 1794135258.4811733,
+    "seen": 1794135262.3976853,
+    "ast_hash": "577a67e1436a5fc6ee2102a47ea5fed4",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_MohuDiversity.cshtml": {
+    "mtime": 1794135258.5081735,
+    "seen": 1794135262.3976867,
+    "ast_hash": "e0dcce4b0631bd0e5f9a480c771790ae",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_MohuExperience.cshtml": {
+    "mtime": 1794135258.5201733,
+    "seen": 1794135262.3976884,
+    "ast_hash": "bf23223b34d2552c16e56b3e7bf39350",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_MohuSector.cshtml": {
+    "mtime": 1794135258.5311735,
+    "seen": 1794135262.3976898,
+    "ast_hash": "b702b7e60159fbdbc30dc35a4c32cb8c",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Departments/_Tourism.cshtml": {
+    "mtime": 1794135258.5471733,
+    "seen": 1794135262.3976915,
+    "ast_hash": "6444532708a4068f62ee1ebb1f2c9005",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_Hospitality.cshtml": {
+    "mtime": 1794135258.5611734,
+    "seen": 1794135262.3976986,
+    "ast_hash": "6a6c6c968b628fb8427f9a5f0c76f1e7",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_Hotels.cshtml": {
+    "mtime": 1794135258.5751734,
+    "seen": 1794135262.3977,
+    "ast_hash": "c3359e0c9012b856b703a60b8ad84b66",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_MohuCompliance.cshtml": {
+    "mtime": 1794135258.6011734,
+    "seen": 1794135262.3977017,
+    "ast_hash": "f6c4e599a5dd14a9217ccafc537878da",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_MohuDataQuality.cshtml": {
+    "mtime": 1794135258.6121733,
+    "seen": 1794135262.397703,
+    "ast_hash": "ffcdb64bd8980c43e8680c0eca406c6d",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_MohuDiversity.cshtml": {
+    "mtime": 1794135258.6231735,
+    "seen": 1794135262.3977046,
+    "ast_hash": "86f32ee872315b73ddbce4a4ace6d158",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_MohuExperience.cshtml": {
+    "mtime": 1794135258.6481733,
+    "seen": 1794135262.3977065,
+    "ast_hash": "ebeb88a59abe2fa3c433ecd7f39d3da9",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_Transport.cshtml": {
+    "mtime": 1794135258.6621733,
+    "seen": 1794135262.397708,
+    "ast_hash": "699d225326ce251ee6dae56c0a7deb4f",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/Services/_Visa.cshtml": {
+    "mtime": 1794135258.6741734,
+    "seen": 1794135262.3977096,
+    "ast_hash": "16212d5680f4aa1e4ac666f9dab8ea53",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Tourism/_Sector.cshtml": {
+    "mtime": 1794135258.7031734,
+    "seen": 1794135262.397711,
+    "ast_hash": "2999d629db527edfdefb96785caa4cd8",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Audit.cshtml": {
+    "mtime": 1794135258.7591734,
+    "seen": 1794135262.3977132,
+    "ast_hash": "fe7b0f7b1c071e83079d35b6352fc73b",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Commercial.cshtml": {
+    "mtime": 1794135258.8021734,
+    "seen": 1794135262.3977146,
+    "ast_hash": "51e39db8bea63c2c1d7d36c9e2ca7176",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Compliance.cshtml": {
+    "mtime": 1794135258.8291733,
+    "seen": 1794135262.3977163,
+    "ast_hash": "1a7eb7f2149300919c0eff785228a0c1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Finance.cshtml": {
+    "mtime": 1794135258.8601735,
+    "seen": 1794135262.3977177,
+    "ast_hash": "32ce24d81bcafcbd151d013e9e5d352b",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Fleet.cshtml": {
+    "mtime": 1794135258.8841734,
+    "seen": 1794135262.3977194,
+    "ast_hash": "48be8fd7367061f465637cc4ea8abd0d",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Hr.cshtml": {
+    "mtime": 1794135258.9071734,
+    "seen": 1794135262.3977208,
+    "ast_hash": "dfd8cc336b24f4a09fb0758c853f432c",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Hse.cshtml": {
+    "mtime": 1794135258.9381733,
+    "seen": 1794135262.3977225,
+    "ast_hash": "f6d724d090d4dd940f5a7e88bf7aad88",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_It.cshtml": {
+    "mtime": 1794135258.9671733,
+    "seen": 1794135262.397724,
+    "ast_hash": "924691b2dab3d360413c3b3f43a8cbf1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Maintenance.cshtml": {
+    "mtime": 1794135258.9951735,
+    "seen": 1794135262.3977253,
+    "ast_hash": "bf0dcb70dcd7b5680945101f6e8a897a",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Operations.cshtml": {
+    "mtime": 1794135259.0271733,
+    "seen": 1794135262.397727,
+    "ast_hash": "8166b3fc6b826facd40866553018f856",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Procurement.cshtml": {
+    "mtime": 1794135259.0461733,
+    "seen": 1794135262.3977284,
+    "ast_hash": "d928ef457fca7daedde76dd3e6c04196",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_ProjectMakkahTour.cshtml": {
+    "mtime": 1794135259.0621734,
+    "seen": 1794135262.39773,
+    "ast_hash": "d5e97d0857e22d83fc79f19152c2f1b1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_ProjectShuttle.cshtml": {
+    "mtime": 1794135259.0951734,
+    "seen": 1794135262.3977313,
+    "ast_hash": "8e61bfac132cd9b82345ee64daee4ce6",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Projects.cshtml": {
+    "mtime": 1794135259.0791733,
+    "seen": 1794135262.397733,
+    "ast_hash": "443af79d80abadc42ecc37f8de6ff6d1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Sales.cshtml": {
+    "mtime": 1794135259.1211734,
+    "seen": 1794135262.3977346,
+    "ast_hash": "744d9cec0484dfbc93c398a07782fad1",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Storage.cshtml": {
+    "mtime": 1794135259.1311734,
+    "seen": 1794135262.3977363,
+    "ast_hash": "8d2569b0ccec256e109380a72936e07a",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Departments/_Strategy.cshtml": {
+    "mtime": 1794135259.1421733,
+    "seen": 1794135262.3977377,
+    "ast_hash": "8e4d5a536fa9b3592aaa8d49b5bd9b0c",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Services/_Contracts.cshtml": {
+    "mtime": 1794135259.1581733,
+    "seen": 1794135262.397739,
+    "ast_hash": "8c366b50a624d5a7052f9f79f480fe33",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Services/_Hajj.cshtml": {
+    "mtime": 1794135259.1741734,
+    "seen": 1794135262.3977406,
+    "ast_hash": "91885b12e56e27576a44eaea36c34a07",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Services/_Leasing.cshtml": {
+    "mtime": 1794135259.2131734,
+    "seen": 1794135262.397742,
+    "ast_hash": "e32ef0875c974e04b122423818edad89",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/Services/_Umrah.cshtml": {
+    "mtime": 1794135259.2371733,
+    "seen": 1794135262.3977437,
+    "ast_hash": "9c0fd72a579262774797749b3f7f0b03",
+    "semantic_hash": ""
+  },
+  "project/Pages/Dashboard/Transportation/_Sector.cshtml": {
+    "mtime": 1794135259.2491734,
+    "seen": 1794135262.3977451,
+    "ast_hash": "09def255a0eef8b1440369d3561859ad",
+    "semantic_hash": ""
+  },
+  "project/Pages/Error.cshtml": {
+    "mtime": 1794135259.2611732,
+    "seen": 1794135262.3977463,
+    "ast_hash": "34b4b090be52ec4885be6fa2afff5c8d",
+    "semantic_hash": ""
+  },
+  "project/Pages/Error.cshtml.cs": {
+    "mtime": 1794135259.2691734,
+    "seen": 1794135262.397748,
+    "ast_hash": "057634a714832aa2352ff50d7492d790",
+    "semantic_hash": ""
+  },
+  "project/Pages/Index.cshtml": {
+    "mtime": 1794135259.2891734,
+    "seen": 1794135262.3977492,
+    "ast_hash": "6d0a9ae820c196c5c13d6fbce4e72d17",
+    "semantic_hash": ""
+  },
+  "project/Pages/Index.cshtml.cs": {
+    "mtime": 1794135259.2971733,
+    "seen": 1794135262.3977509,
+    "ast_hash": "99ad605b62f4292af52bb95d0b5399f3",
+    "semantic_hash": ""
+  },
+  "project/Pages/Privacy.cshtml": {
+    "mtime": 1794135259.3151734,
+    "seen": 1794135262.3977525,
+    "ast_hash": "b4b61a68aa14d5cd3534d6923ed304d5",
+    "semantic_hash": ""
+  },
+  "project/Pages/Privacy.cshtml.cs": {
+    "mtime": 1794135259.3271735,
+    "seen": 1794135262.3977542,
+    "ast_hash": "da8d309e5e44a1eb37c186b7df04065e",
+    "semantic_hash": ""
+  },
+  "project/Pages/Settings.cshtml": {
+    "mtime": 1794135259.3441734,
+    "seen": 1794135262.3977554,
+    "ast_hash": "fe2ada06846ae8a2795180b0b1be3c7f",
+    "semantic_hash": ""
+  },
+  "project/Pages/Settings.cshtml.cs": {
+    "mtime": 1794135259.3551733,
+    "seen": 1794135262.3977568,
+    "ast_hash": "bf0b0577a49edd0ee496708efc095aa0",
+    "semantic_hash": ""
+  },
+  "project/Pages/Shared/_Layout.cshtml": {
+    "mtime": 1794135259.3671734,
+    "seen": 1794135262.3977585,
+    "ast_hash": "b6234f543ebb81e5bb8e1b9ede979569",
+    "semantic_hash": ""
+  },
+  "project/Pages/Shared/_ValidationScriptsPartial.cshtml": {
+    "mtime": 1794135259.3771734,
+    "seen": 1794135262.3977602,
+    "ast_hash": "e44d1ba7aa6fc476b40834e79a00fd81",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Create.cshtml": {
+    "mtime": 1794135259.3991733,
+    "seen": 1794135262.3977618,
+    "ast_hash": "767b1a36ba2dfc1fc8fcb02f4f780514",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Create.cshtml.cs": {
+    "mtime": 1794135259.4271734,
+    "seen": 1794135262.3977633,
+    "ast_hash": "7e4db51ab8c3ae7767891de3d2a62301",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Edit.cshtml": {
+    "mtime": 1794135259.4371734,
+    "seen": 1794135262.3977647,
+    "ast_hash": "d9c83037090d080a4295184d190c8d16",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Edit.cshtml.cs": {
+    "mtime": 1794135259.4471734,
+    "seen": 1794135262.397766,
+    "ast_hash": "48808617d57380a5734f2df8425a4aa7",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Index.cshtml": {
+    "mtime": 1794135259.4571733,
+    "seen": 1794135262.397768,
+    "ast_hash": "974c4052f88e1a314e3499b82ef81915",
+    "semantic_hash": ""
+  },
+  "project/Pages/Users/Index.cshtml.cs": {
+    "mtime": 1794135259.4821734,
+    "seen": 1794135262.3977695,
+    "ast_hash": "1e631467322c88789809c1224426ce4a",
+    "semantic_hash": ""
+  },
+  "project/Pages/_ViewImports.cshtml": {
+    "mtime": 1794135259.5011733,
+    "seen": 1794135262.3977711,
+    "ast_hash": "b731e44f263513ee5b8391f57aa19161",
+    "semantic_hash": ""
+  },
+  "project/Pages/_ViewStart.cshtml": {
+    "mtime": 1794135259.5091734,
+    "seen": 1794135262.3977726,
+    "ast_hash": "e4cd881cf745e1e88cf2c5f6eceae943",
+    "semantic_hash": ""
+  },
+  "project/Program.cs": {
+    "mtime": 1794135259.5171733,
+    "seen": 1794135262.3977737,
+    "ast_hash": "b5993d87cd16acfdab6f37eda2275d7e",
+    "semantic_hash": ""
+  },
+  "project/Properties/launchSettings.json": {
+    "mtime": 1794135259.5371733,
+    "seen": 1794135262.3977757,
+    "ast_hash": "ee0fb74ab6823cfff6415f20dba109fe",
+    "semantic_hash": ""
+  },
+  "project/Services/CurrentUserService.cs": {
+    "mtime": 1794135259.9681733,
+    "seen": 1794135262.397777,
+    "ast_hash": "512c28b36ec35e212044c247cd1cdefe",
+    "semantic_hash": ""
+  },
+  "project/Services/DepartmentAccessService.cs": {
+    "mtime": 1794135259.9891734,
+    "seen": 1794135262.3977795,
+    "ast_hash": "2a77423c1a55857d96756d1a0f29176a",
+    "semantic_hash": ""
+  },
+  "project/Services/ICurrentUserService.cs": {
+    "mtime": 1794135260.0091734,
+    "seen": 1794135262.3977811,
+    "ast_hash": "ed1aa67665a2b70e8d579bb94c03b66f",
+    "semantic_hash": ""
+  },
+  "project/Services/IDepartmentAccessService.cs": {
+    "mtime": 1794135260.0301733,
+    "seen": 1794135262.3977828,
+    "ast_hash": "1fcafb3db5b3ef451beaa9974d97fd8b",
+    "semantic_hash": ""
+  },
+  "project/Services/IPortalIntegrationService.cs": {
+    "mtime": 1794135260.0551734,
+    "seen": 1794135262.3977842,
+    "ast_hash": "72d4a5c8ff514c73e6c279c0a66c4b79",
+    "semantic_hash": ""
+  },
+  "project/Services/IUserManagementService.cs": {
+    "mtime": 1794135260.0771732,
+    "seen": 1794135262.397786,
+    "ast_hash": "d9d37099d6e899a982e4f2abdc41c414",
+    "semantic_hash": ""
+  },
+  "project/Services/PortalIntegrationService.cs": {
+    "mtime": 1794135260.0871732,
+    "seen": 1794135262.3977873,
+    "ast_hash": "6dcf675cdcb295ebc97613e33fc6d4b8",
+    "semantic_hash": ""
+  },
+  "project/Services/UserManagementService.cs": {
+    "mtime": 1794135260.1151733,
+    "seen": 1794135262.397789,
+    "ast_hash": "161f241c144d77f3a2e5977daa979aa4",
+    "semantic_hash": ""
+  },
+  "project/appsettings.Development.json": {
+    "mtime": 1794135257.8331733,
+    "seen": 1794135262.3977902,
+    "ast_hash": "20b1e3cadcca09702635c78d877a5d5b",
+    "semantic_hash": ""
+  },
+  "project/appsettings.json": {
+    "mtime": 1794135257.8411734,
+    "seen": 1794135262.397792,
+    "ast_hash": "d8959b97e279cdc4567a3638993303bc",
+    "semantic_hash": ""
+  },
+  "project/dotnet-tools.json": {
+    "mtime": 1794135257.8911734,
+    "seen": 1794135262.3977935,
+    "ast_hash": "f80e76fad13c15d531d508971ee096fd",
+    "semantic_hash": ""
+  },
+  "project/package.json": {
+    "mtime": 1794135258.0371733,
+    "seen": 1794135262.3977947,
+    "ast_hash": "25cde80d54bbab6f0900bdb5cb7d984f",
+    "semantic_hash": ""
+  },
+  "project/project.csproj": {
+    "mtime": 1794135259.5251734,
+    "seen": 1794135262.3977964,
+    "ast_hash": "2a5338798c859997a41dc69a0fe46001",
+    "semantic_hash": ""
+  },
+  "project/scratch/apply_kpi_restructure.js": {
+    "mtime": 1794135259.5561733,
+    "seen": 1794135262.3977978,
+    "ast_hash": "a94523059589849f20cee689af42ea19",
+    "semantic_hash": ""
+  },
+  "project/scratch/change_theme_light.js": {
+    "mtime": 1794135259.5651734,
+    "seen": 1794135262.3977995,
+    "ast_hash": "a838a72d97e1f80c075f833dde1205a4",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_alerts.js": {
+    "mtime": 1794135259.5811734,
+    "seen": 1794135262.397801,
+    "ast_hash": "7df4a9eff0b31933d3bdd47aa6450bd6",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_corrupted_layout.js": {
+    "mtime": 1794135259.5961733,
+    "seen": 1794135262.3978026,
+    "ast_hash": "7377252bd88c01d8d9c2280b33a56cb4",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_rest_overview.js": {
+    "mtime": 1794135259.6161733,
+    "seen": 1794135262.397804,
+    "ast_hash": "1e54cbfa2706eb8db707a78965650e9c",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_sidebar.js": {
+    "mtime": 1794135259.6531734,
+    "seen": 1794135262.3978055,
+    "ast_hash": "1f8ff5010116343643735cb2cfccb755",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_style_block.js": {
+    "mtime": 1794135259.6761734,
+    "seen": 1794135262.3978071,
+    "ast_hash": "4a15b8d260458409a755127dbc586b35",
+    "semantic_hash": ""
+  },
+  "project/scratch/check_styles.js": {
+    "mtime": 1794135259.6631734,
+    "seen": 1794135262.3978086,
+    "ast_hash": "b805e9b42b169987dd28165af5084260",
+    "semantic_hash": ""
+  },
+  "project/scratch/extract_info.js": {
+    "mtime": 1794135259.6961734,
+    "seen": 1794135262.3978102,
+    "ast_hash": "236e755c5b450f179aea6a4c1dc75b11",
+    "semantic_hash": ""
+  },
+  "project/scratch/find_kpis_end.js": {
+    "mtime": 1794135259.7071733,
+    "seen": 1794135262.3978117,
+    "ast_hash": "ebd4a38b67640e0cf8c3cac657923f47",
+    "semantic_hash": ""
+  },
+  "project/scratch/find_slate_100.js": {
+    "mtime": 1794135259.7241733,
+    "seen": 1794135262.3978133,
+    "ast_hash": "cd137a173353315755b13d9a050a3da6",
+    "semantic_hash": ""
+  },
+  "project/scratch/fix_index_html.js": {
+    "mtime": 1794135259.7441733,
+    "seen": 1794135262.3978145,
+    "ast_hash": "4f5cf5e3111846a45262e59b607ac1b7",
+    "semantic_hash": ""
+  },
+  "project/scratch/fix_slate_text.js": {
+    "mtime": 1794135259.7681735,
+    "seen": 1794135262.3978162,
+    "ast_hash": "c2abdfcd0a809972f519fce5eff77bf6",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_all_ticker.js": {
+    "mtime": 1794135259.8031733,
+    "seen": 1794135262.3978176,
+    "ast_hash": "8a6f3e5644e3b737eed4948d3a5859fd",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_css_start.js": {
+    "mtime": 1794135259.8141735,
+    "seen": 1794135262.397819,
+    "ast_hash": "ec043bfc3f238cf3709c1856dfd578e3",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_glass_card.js": {
+    "mtime": 1794135259.8211734,
+    "seen": 1794135262.3978205,
+    "ast_hash": "02cef5bc184af3499ea299573067f35c",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_kpis.js": {
+    "mtime": 1794135259.8321733,
+    "seen": 1794135262.397822,
+    "ast_hash": "fcbf4a710821c79002e994e8d912a0db",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_ticker.js": {
+    "mtime": 1794135259.8461733,
+    "seen": 1794135262.3978238,
+    "ast_hash": "b8f015215f8a4f0f8cc48749e2135403",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_ticker_html.js": {
+    "mtime": 1794135259.8551733,
+    "seen": 1794135262.3978252,
+    "ast_hash": "f636ebbe5bc04f363b35020ee62b5b69",
+    "semantic_hash": ""
+  },
+  "project/scratch/inspect_ticker_surround.js": {
+    "mtime": 1794135259.8681734,
+    "seen": 1794135262.3978267,
+    "ast_hash": "05eb23d56379f28d558e338b0fad7535",
+    "semantic_hash": ""
+  },
+  "project/scratch/remove_ai_rec.js": {
+    "mtime": 1794135259.8901734,
+    "seen": 1794135262.397828,
+    "ast_hash": "3bbacf0c151e4e766a9d35c002b69a54",
+    "semantic_hash": ""
+  },
+  "project/scratch/replace_views.js": {
+    "mtime": 1794135259.8981733,
+    "seen": 1794135262.3978295,
+    "ast_hash": "ca12f0fd945df78a132802824191f931",
+    "semantic_hash": ""
+  },
+  "project/scratch/search_data_i18n.js": {
+    "mtime": 1794135259.9131734,
+    "seen": 1794135262.3978312,
+    "ast_hash": "203d77f287e15b2062e4fd91b3e4090d",
+    "semantic_hash": ""
+  },
+  "project/scratch/swap_cards_and_fix.js": {
+    "mtime": 1794135259.9271734,
+    "seen": 1794135262.3978326,
+    "ast_hash": "df17220d7f2832fd3f673817d0080e7c",
+    "semantic_hash": ""
+  },
+  "project/skills-lock.json": {
+    "mtime": 1794135260.1251733,
+    "seen": 1794135262.3978343,
+    "ast_hash": "084475f42a891bb088a6e2b5520188c7",
+    "semantic_hash": ""
+  },
+  "project/temp_excel_reader/Program.cs": {
+    "mtime": 1794135260.1391733,
+    "seen": 1794135262.3978357,
+    "ast_hash": "9651a8cbcd809f12d94b101c9a4e140a",
+    "semantic_hash": ""
+  },
+  "project/temp_excel_reader/temp_excel_reader.csproj": {
+    "mtime": 1794135260.1491733,
+    "seen": 1794135262.3978374,
+    "ast_hash": "129c60017c2c1b823eb24001c8089c59",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/app.js": {
+    "mtime": 1794135260.1751733,
+    "seen": 1794135262.3978388,
+    "ast_hash": "2882e0e3e08c82a71230117f31c008b1",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/common.js": {
+    "mtime": 1794135260.1851733,
+    "seen": 1794135262.3978405,
+    "ast_hash": "b5f979a882039444fd44e48726d3a2ac",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/export-report.js": {
+    "mtime": 1794135260.1961734,
+    "seen": 1794135262.3978417,
+    "ast_hash": "330bda7f2a03464390d6719d4f041c38",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/mohu-api.js": {
+    "mtime": 1794135260.2211733,
+    "seen": 1794135262.3978431,
+    "ast_hash": "a9f8749dcda0ddbca5cea04aaec61a11",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/portal-integration.js": {
+    "mtime": 1794135260.2321734,
+    "seen": 1794135262.3978448,
+    "ast_hash": "b105b40633a61d252e3c33137e6b509d",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/storage-landing.js": {
+    "mtime": 1794135260.2421734,
+    "seen": 1794135262.3978462,
+    "ast_hash": "1a2dd911e21dd401f602c7a547915169",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/tourism.js": {
+    "mtime": 1794135260.2721734,
+    "seen": 1794135262.397848,
+    "ast_hash": "79f360ce87c606237d5d6c8dbd867588",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/dashboard/transportation.js": {
+    "mtime": 1794135260.2971733,
+    "seen": 1794135262.3978496,
+    "ast_hash": "c8b39d85fcc6795fd33c9066c6314ab3",
+    "semantic_hash": ""
+  },
+  "project/wwwroot/js/site.js": {
+    "mtime": 1794135260.3081734,
+    "seen": 1794135262.3978512,
+    "ast_hash": "53e309eeca51b3b6de20c4d24e1b2b63",
+    "semantic_hash": ""
+  },
+  "project/.agents/skills/documentation-and-adrs/SKILL.md": {
+    "mtime": 1794135257.7881734,
+    "seen": 1794135262.397853,
+    "ast_hash": "0da9aa02c9fa2b437ad8cc672079f15e",
+    "semantic_hash": ""
+  },
+  "project/.agents/skills/documentation-writer/SKILL.md": {
+    "mtime": 1794135257.8041735,
+    "seen": 1794135262.3978546,
+    "ast_hash": "97d745bf61941e9d12d302cc5707cac0",
+    "semantic_hash": ""
+  },
+  "project/.agents/skills/documentation/SKILL.md": {
+    "mtime": 1794135257.7731733,
+    "seen": 1794135262.397856,
+    "ast_hash": "f89d61f06b277e87c043806f074a836c",
+    "semantic_hash": ""
+  },
+  "project/package-lock.json": {
+    "mtime": 1794135258.0201733,
+    "seen": 1794135262.3978574,
+    "ast_hash": "edb1803654871301f9b90f330a6f8a3c",
+    "semantic_hash": ""
+  }
+}

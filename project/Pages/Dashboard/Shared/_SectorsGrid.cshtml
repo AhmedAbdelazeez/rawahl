@@ -5,14 +5,14 @@
     <section class="mb-6" data-aos="fade-up">
         <div class="bg-white rounded-3xl p-6 text-slate-800 border border-[#b0841a]/30 relative overflow-hidden">
             <div class="absolute -right-24 -top-24 w-64 h-64 bg-[#b0841a]/5 rounded-full blur-3xl"></div>
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10 text-start">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10 text-start">
                 <div>
                     <span class="bg-[#b0841a]/10 text-[#b0841a] text-[10px] px-3.5 py-1.5 rounded-full font-bold border border-[#b0841a]/20">قطاعات التشغيل الرئيسية</span>
                     <h2 class="text-lg font-black mt-2 text-slate-800" data-i18n="company-sectors-title">قطاعات شركة رواحل المشاعر</h2>
                     <p class="text-slate-500 text-xs leading-relaxed font-semibold mt-1">اختر القطاع التشغيلي المطلوب للدخول إلى لوحة المتابعة والمؤشرات الخاصة به.</p>
                 </div>
                 <button onclick="showView('overview')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-black rounded-xl text-slate-800 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-arrow-right"></i>
+                    <i class="fa-solid fa-arrow-right ltr:rotate-180"></i>
                     <span data-i18n="btn-back-overview">العودة للرئيسية</span>
                 </button>
             </div>
@@ -21,7 +21,7 @@
 
     <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 text-start" data-aos="fade-up">
         <!-- Sector Card 1: Specialized Transportation (النقل التخصصي) -->
-        <div onclick="showView('transportation-sector')" class="glass-card p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[380px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
+        <div onclick="showView('transportation-sector')" class="glass-card p-5 sm:p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[380px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
             <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#b0841a]/5 rounded-full blur-2xl group-hover:bg-[#b0841a]/10 transition-colors"></div>
             <div class="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-[#b0841a]/10 to-transparent rounded-br-full"></div>
             <div>
@@ -56,15 +56,15 @@
                 *@
             </div>
             <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end">
-                <button class="px-6 py-3 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2">
+                <button class="px-6 py-3 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2">
                     <span data-i18n="btn-access-portal">الدخول للمنصة</span>
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i class="fa-solid fa-chevron-left ltr:rotate-180"></i>
                 </button>
             </div>
         </div>
 
         <!-- Sector Card 2: Tourism & Pilgrim Services (رواحل لخدمات العمرة والسياحة) -->
-        <div onclick="showView('pilgrim-sector')" class="glass-card p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[380px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
+        <div onclick="showView('pilgrim-sector')" class="glass-card p-5 sm:p-8 rounded-3xl border-2 border-[#b0841a] relative overflow-hidden flex flex-col justify-between min-h-[380px] bg-gradient-to-br from-white via-white to-[#faf6ec] group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-350">
             <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#b0841a]/5 rounded-full blur-2xl group-hover:bg-[#b0841a]/10 transition-colors"></div>
             <div class="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-[#b0841a]/10 to-transparent rounded-br-full"></div>
             <div>
@@ -99,9 +99,9 @@
                 *@
             </div>
             <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end">
-                <button class="px-6 py-3 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2">
+                <button class="px-6 py-3 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-xs shadow-md group-hover:shadow-lg transition-all duration-300 transform group-hover:-translate-y-0.5 flex items-center gap-2">
                     <span data-i18n="btn-access-portal">الدخول للمنصة</span>
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i class="fa-solid fa-chevron-left ltr:rotate-180"></i>
                 </button>
             </div>
         </div>

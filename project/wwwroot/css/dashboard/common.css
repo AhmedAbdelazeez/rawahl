@@ -1,12 +1,3 @@
-/* Load Tajawal as primary Arabic font */
-body, button, input, select, textarea, span, h1, h2, h3, h4, h5, h6, p, div, a {
-    font-family: 'Tajawal', sans-serif;
-}
-
-html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="ltr"] select, html[dir="ltr"] textarea, html[dir="ltr"] span, html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4, html[dir="ltr"] h5, html[dir="ltr"] h6, html[dir="ltr"] p, html[dir="ltr"] div, html[dir="ltr"] a {
-    font-family: 'Outfit', sans-serif;
-}
-
 body {
     background-image: linear-gradient(rgba(250, 249, 246, 0.98), rgba(250, 249, 246, 0.98)), url('https://www.rawahel.com.sa/wp-content/themes/tl4s-raoaa_rawahel/images/slider10.png');
     background-size: cover;
@@ -44,7 +35,7 @@ body {
 #sectors-grid .glass-card {
     min-height: 16.5rem !important;
     height: auto !important;
-    padding: 2rem !important;
+    padding: clamp(1.25rem, 2.5vw, 2rem) !important;
     border-radius: 1.5rem !important;
     background: linear-gradient(135deg, #ffffff 0%, #faf6ec 100%) !important;
     border: 1.5px solid rgba(176, 132, 26, 0.5) !important;
@@ -74,7 +65,7 @@ body {
     margin-top: 0.75rem !important;
 }
 #sectors-grid .glass-card span[id^="sector-perf-"] {
-    font-size: 2.75rem !important;
+    font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem) !important;
     font-weight: 900 !important;
 }
 #sectors-grid .glass-card span.w-10.h-10 {
@@ -119,8 +110,11 @@ body {
     font-weight: 850 !important;
     color: #0f172a !important;
 }
-#kpis-container .glass-card span[id^="val-"], #sector-kpis-grid .glass-card span[id^="val-"] {
-    font-size: 2.25rem !important;
+/* The card's own number only: some cards also carry small val- spans inside a caption. */
+#kpis-container .glass-card span.text-3xl[id^="val-"], #sector-kpis-grid .glass-card span.text-3xl[id^="val-"] {
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem) !important;
+    line-height: 1.2 !important;
+    text-align: center;
     font-weight: 900 !important;
     margin-top: 0.5rem !important;
     margin-bottom: 0.5rem !important;
@@ -167,7 +161,7 @@ aside .text-\[9px\] {
     direction: ltr !important; 
     color: #f8fafc;
 }
-.ticker-wrap .text-[#b0841a] {
+.ticker-wrap .text-\[\#b0841a\] {
     color: #fbbf24 !important; /* glowing amber/gold */
     text-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
 }
@@ -323,3 +317,36 @@ aside .sidebar-header {
 .portal-content {
     animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+/* ================= Layout by available width =================
+   Measured on the content area, not the window: the side menu takes 18rem of it on wide screens. */
+.dashboard-main { container: page / inline-size; }
+
+.tile-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tile-grid > * { min-width: 0; }
+.tile-grid span[id^="val-"] { font-size: clamp(1.05rem, 5cqi, 1.5rem); line-height: 1.25; overflow-wrap: anywhere; }
+@container page (min-width: 35rem) {
+    .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile-grid span[id^="val-"] { font-size: 1.4rem; }
+}
+@container page (min-width: 62rem) {
+    .tile-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tile-grid span[id^="val-"] { font-size: clamp(1.1rem, 1.9cqi, 1.75rem); }
+}
+
+/* Titles and their badge share a row while both fit; the badge drops under a long title. */
+.glass-card > .flex.justify-between.items-start { gap: 0.35rem 0.5rem; }
+.glass-card > .flex.justify-between.items-start:has(> .rounded-full:not(.shrink-0)) { flex-wrap: wrap; }
+.glass-card > .flex.justify-between.items-start > div { min-width: 0; }
+.glass-card { min-width: 0; }
+
+@media (max-width: 639px) {
+    .ticker__item { padding: 0 1.5rem !important; font-size: 0.85rem !important; }
+}
+@media (hover: none) {
+    .glass-card:hover { transform: none; }
+}
+
+/* Finance has ten cards in three columns: let the two detail cards finish the last row. */
+#sector-kpis-grid > #card-fin-detail:not(.hidden) { display: contents; }
+#card-fin-detail > .fin-coverage { grid-column: 1 / -1; }

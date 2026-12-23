@@ -21,13 +21,7 @@
     
     <style>
         /* Load IBM Plex Sans Arabic as primary, Tajawal/Cairo as fallback */
-        body, button, input, select, textarea, span, h1, h2, h3, h4, h5, h6, p, div, a {
-            font-family: 'Tajawal', sans-serif;
-        }
 
-        html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="ltr"] select, html[dir="ltr"] textarea, html[dir="ltr"] span, html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4, html[dir="ltr"] h5, html[dir="ltr"] h6, html[dir="ltr"] p, html[dir="ltr"] div, html[dir="ltr"] a {
-            font-family: 'Outfit', sans-serif;
-        }
 
         body {
             background-image: linear-gradient(rgba(250, 249, 246, 0.98), rgba(250, 249, 246, 0.98)), url('https://www.rawahel.com.sa/wp-content/themes/tl4s-raoaa_rawahel/images/slider10.png');
@@ -170,18 +164,21 @@
             color: #ffffff !important; /* Force white icon when active */
         }
     </style>
+    <partial name="_LocalizationHead" />
 </head>
 <body class="antialiased selection:bg-[#ca9b29] selection:text-white">
 
     <div class="flex min-h-screen">
         <!-- ================= القائمة الجانبية (Sidebar) ================= -->
-        <aside class="w-72 bg-sidebar text-slate-600 p-5 flex flex-col justify-between hidden lg:flex border-l-2 border-[#ca9b29]/40 shrink-0 shadow-sm">
+        <div class="sidebar-backdrop" onclick="closeSidebar()"></div>
+        <aside class="app-sidebar w-72 bg-sidebar text-slate-600 p-5 flex flex-col justify-between border-e-2 border-[#ca9b29]/40 shrink-0 shadow-sm">
+    <button type="button" onclick="closeSidebar()" aria-label="إغلاق القائمة" title="إغلاق القائمة" class="sidebar-close absolute top-3 end-3 w-9 h-9 rounded-full bg-slate-100 text-slate-700 items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             <div>
                 <!-- الشعار المطور المعتمد لشركة رواحل -->
                 <div class="flex flex-col items-center text-center mt-2 mb-6 bg-white border border-[#ca9b29]/30 p-4 rounded-xl shadow-xs">
                     <img src="https://www.rawahel.com.sa/wp-content/themes/tl4s-raoaa_rawahel/images/logo.png" alt="شركة رواحل المشاعر" class="w-24 h-auto object-contain mb-1 filter drop-shadow-sm">
                     <h2 class="text-slate-800 text-xs font-black tracking-wide mt-1">شركة رواحل المشاعر</h2>
-                    <span class="text-[8px] text-[#ca9b29] block tracking-wider font-bold mt-0.5">RAWAHEL AL MASHAER CO.</span>
+                    <span class="text-[8px] text-[#ca9b29] block tracking-wider font-bold mt-0.5" dir="ltr">RAWAHEL AL MASHAER CO.</span>
                 </div>
 
                 <nav class="space-y-1.5">
@@ -227,50 +224,54 @@
                         <span>إعدادات المستهدفات</span>
                     </a>
                 }
-                <div class="text-[9px] text-slate-400 text-center pt-2 font-mono">نظام رواحل القياسي المعتمد © 2026</div>
+                <div class="text-[9px] text-slate-400 text-center pt-2">نظام رواحل القياسي المعتمد © 2026</div>
             </div>
         </aside>
 
         <!-- ================= المحتوى الرئيسي ================= -->
-        <main class="flex-1 p-6 lg:p-10 xl:p-12 overflow-y-auto max-w-[1600px] mx-auto w-full">
+        <main class="flex-1 min-w-0 p-3 sm:p-6 xl:p-10 max-w-[1600px] mx-auto w-full">
             
             <!-- الهيدر العلوي -->
-            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-white p-5 rounded-2xl border border-[#ca9b29]/20 shadow-xs relative overflow-hidden">
-                <div class="text-right">
+            <header class="flex flex-wrap justify-between items-center gap-4 mb-6 bg-white p-4 sm:p-5 rounded-2xl border border-[#ca9b29]/20 shadow-xs relative overflow-hidden">
+                <div class="flex items-center gap-3 min-w-0 flex-1 basis-72">
+                <button type="button" onclick="openSidebar()" aria-label="فتح القائمة" title="فتح القائمة" class="menu-button w-11 h-11 rounded-xl bg-[#b0841a] text-white items-center justify-center shrink-0 cursor-pointer"><i class="fa-solid fa-bars text-lg"></i></button>
+                <div class="text-start min-w-0">
                     <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                         <span class="w-2 h-6 bg-gradient-to-b from-[#ca9b29] to-[#a87919] rounded-full inline-block"></span>
                         <span class="bg-gradient-to-r from-slate-900 via-slate-800 to-[#ca9b29] bg-clip-text text-transparent">إعدادات أهداف ونطاقات المؤشرات (KPIs Ranges)</span>
                     </h1>
-                    <p class="text-xs text-[#ca9b29] mt-1.5 font-bold">تحديد مستهدفات ونطاقات التقييم (ممتاز / جيد / ضعيف) لتحديث لوحة التحكم والأعلام dynamically.</p>
+                    <p class="text-xs text-[#ca9b29] mt-1.5 font-bold">تحديد مستهدفات ونطاقات التقييم (ممتاز / جيد / ضعيف) لتحديث لوحة التحكم والأعلام.</p>
+                </div>
                 </div>
                 
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
-                    <a href="/Index" class="bg-gradient-to-r from-[#ca9b29] to-[#a87919] text-white px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 shadow-sm hover:opacity-95 transition-all active:scale-95 cursor-pointer">
-                        <i class="fa-solid fa-arrow-right"></i>
-                        <span>العودة للوحة الأداء</span>
+                <div class="page-actions">
+                    <partial name="_LanguageButton" />
+                    <a href="/Index" title="العودة للوحة الأداء" class="bg-gradient-to-r from-[#ca9b29] to-[#a87919] text-white px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 shadow-sm hover:opacity-95 transition-all active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-arrow-right ltr:rotate-180"></i>
+                        <span class="action-label">العودة للوحة الأداء</span>
                     </a>
 
                     <!-- زر تسجيل الخروج -->
                     <form method="post" action="/Account/Logout" class="inline">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-rose-600 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs">
+                        <button type="submit" title="خروج" class="bg-slate-100 hover:bg-slate-200 text-rose-600 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs">
                             <i class="fa-solid fa-sign-out-alt"></i>
-                            <span>خروج</span>
+                            <span class="action-label">خروج</span>
                         </button>
                     </form>
 
                     <!-- الملف الشخصي للمستخدِم -->
-                    <div onclick="openProfileModal()" class="flex items-center gap-3 border-s border-slate-200 ps-4 cursor-pointer hover:opacity-85 transition-opacity">
+                    <div onclick="openProfileModal()" class="flex items-center gap-3 sm:border-s border-slate-200 sm:ps-4 cursor-pointer hover:opacity-85 transition-opacity">
                         <div class="text-start">
                             <div class="flex items-center gap-1.5 justify-start">
                                 <i class="fa-solid fa-circle-info text-[10px] text-[#ca9b29]"></i>
-                                <h4 class="text-xs font-black text-slate-800">@Model.UserArabicDisplayName</h4>
+                                <h4 class="text-xs font-black text-slate-800" data-ar="@Model.UserArabicDisplayName" data-en="@Model.UserFullName">@Model.UserArabicDisplayName</h4>
                             </div>
                             <span class="text-[9px] bg-[#ca9b29]/10 border border-[#ca9b29]/30 text-[#ca9b29] px-2.5 py-0.5 rounded-md font-black mt-1 inline-block">
                                 @(User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير قطاع" : "مستخدم قطاع")
                             </span>
                         </div>
-                        <div class="w-10 h-10 rounded-full border border-[#ca9b29]/40 shadow-xs overflow-hidden bg-white flex items-center justify-center text-[#ca9b29] font-black text-xs">
+                        <div class="w-10 h-10 rounded-full border border-[#ca9b29]/40 shadow-xs overflow-hidden bg-white flex items-center justify-center text-[#ca9b29] font-black text-xs" data-ar="@Model.UserArabicDisplayName.FirstOrDefault()" data-en="@Model.UserFullName.FirstOrDefault()">
                             @(string.IsNullOrEmpty(Model.UserArabicDisplayName) ? "?" : Model.UserArabicDisplayName[0].ToString())
                         </div>
                     </div>
@@ -318,7 +319,7 @@
 
             <!-- شريط العمليات السفلي الثابت (حفظ وإلغاء وتصفير) -->
             <footer class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm" data-aos="fade-up">
-                <div class="text-right">
+                <div class="text-start">
                     <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         حفظ ومزامنة نطاقات ومستهدفات الأداء
@@ -359,13 +360,13 @@
     <div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
         <div id="profileModalOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-xs opacity-0 transition-opacity duration-300" onclick="closeProfileModal()"></div>
         <div id="profileModalBox" class="bg-white w-full max-w-xs rounded-3xl border border-[#ca9b29]/40 shadow-2xl overflow-hidden transform scale-90 opacity-0 transition-all duration-300 flex flex-col p-6 z-10 text-center text-slate-800">
-            <button onclick="closeProfileModal()" class="absolute top-4 left-4 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-colors border border-slate-200">
+            <button onclick="closeProfileModal()" class="absolute top-4 end-4 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-colors border border-slate-200">
                 <i class="fa-solid fa-xmark text-xs"></i>
             </button>
-            <div class="w-16 h-16 rounded-full border-2 border-[#ca9b29] bg-[#faf9f6] flex items-center justify-center text-[#ca9b29] font-black text-lg mx-auto shadow-sm mb-3">
+            <div class="w-16 h-16 rounded-full border-2 border-[#ca9b29] bg-[#faf9f6] flex items-center justify-center text-[#ca9b29] font-black text-lg mx-auto shadow-sm mb-3" data-ar="@Model.UserArabicDisplayName.FirstOrDefault()" data-en="@Model.UserFullName.FirstOrDefault()">
                 @(string.IsNullOrEmpty(Model.UserArabicDisplayName) ? "?" : Model.UserArabicDisplayName[0].ToString())
             </div>
-            <h4 class="text-sm font-black text-slate-900 text-center mb-1">@Model.UserArabicDisplayName</h4>
+            <h4 class="text-sm font-black text-slate-900 text-center mb-1" data-ar="@Model.UserArabicDisplayName" data-en="@Model.UserFullName">@Model.UserArabicDisplayName</h4>
             <span class="text-[9px] bg-[#ca9b29]/10 border border-[#ca9b29]/30 text-[#ca9b29] px-3 py-0.5 rounded-full font-black mx-auto inline-block mb-4">
                 @(User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير قطاع" : "مستخدم قطاع")
             </span>
@@ -398,9 +399,9 @@
             'finance': {
                 title: 'الإدارة المالية',
                 kpis: [
-                    { key: 'rev-growth', name: 'إجمالي الإيرادات ومعدل النمو', unit: 'M ر.س', min: 100, max: 200, step: 0.5, default: 150, defaultExc: 142.5, defaultGood: 112.5, desc: 'إجمالي إيرادات شركة رواحل المحققة من كافة عقود التشغيل.' },
+                    { key: 'rev-growth', name: 'إجمالي الإيرادات ومعدل النمو', unit: ' مليون ر.س', min: 100, max: 200, step: 0.5, default: 150, defaultExc: 142.5, defaultGood: 112.5, desc: 'إجمالي إيرادات شركة رواحل المحققة من كافة عقود التشغيل.' },
                     { key: 'ebitda', name: 'هامش EBITDA التشغيلي', unit: '%', min: 10, max: 60, step: 0.5, default: 35, defaultExc: 33.25, defaultGood: 26.25, desc: 'هامش الربحية التشغيلية قبل احتساب الفوائد والإهلاك والضرائب.' },
-                    { key: 'cashflow', name: 'التدفق النقدي التشغيلي', unit: 'M', min: 20, max: 100, step: 0.5, default: 50, defaultExc: 47.5, defaultGood: 37.5, desc: 'السيولة النقدية المتدفقة من الأنشطة التشغيلية والتحصيل.' },
+                    { key: 'cashflow', name: 'التدفق النقدي التشغيلي', unit: ' مليون', min: 20, max: 100, step: 0.5, default: 50, defaultExc: 47.5, defaultGood: 37.5, desc: 'السيولة النقدية المتدفقة من الأنشطة التشغيلية والتحصيل.' },
                     { key: 'roa', name: 'العائد على الأصول ROA', unit: '%', min: 3, max: 25, step: 0.1, default: 12, defaultExc: 11.4, defaultGood: 9.0, desc: 'كفاءة تشغيل حافلات وورش أصول شركة رواحل لتحقيق الربح.' }
                 ]
             },
@@ -612,9 +613,9 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-2 my-4">
+                            <div class="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 my-4 items-end">
                                 <div class="flex flex-col gap-1 text-start">
-                                    <label class="text-[9px] text-slate-500 font-black">المستهدف (${kpi.unit}):</label>
+                                    <label class="text-[9px] text-slate-500 font-black">المستهدف (${kpi.unit.trim()}):</label>
                                     <input type="number" 
                                            id="input-target-${kpi.key}" 
                                            value="${config.target}" 
@@ -749,6 +750,10 @@
             localStorage.setItem('kpi_targets', JSON.stringify(compatTargets));
             localStorage.setItem('kpi_settings', JSON.stringify(currentSettings));
         }
+
+        function openSidebar() { document.body.classList.add('sidebar-open'); }
+        function closeSidebar() { document.body.classList.remove('sidebar-open'); }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
 
         function openSuccessModal() {
             const modal = document.getElementById('successModal');

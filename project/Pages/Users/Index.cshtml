@@ -27,6 +27,7 @@
             color: #1e293b;
         }
     </style>
+    <partial name="_LocalizationHead" />
 </head>
 <body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
     <div class="max-w-6xl mx-auto space-y-6">
@@ -37,23 +38,24 @@
                     <i class="fas fa-users-cog text-3xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-2xl font-bold text-slate-800">إدارة المستخدمين والصلاحيات</h1>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">إدارة المستخدمين والصلاحيات</h1>
                     <p class="text-sm text-slate-500 mt-1">تحديد الأدوار، وتوزيع الصلاحيات على القطاعات والأقسام المختلفة</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <partial name="_LanguageButton" />
                 <a href="/" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition duration-150">
-                    <i class="fas fa-arrow-right ml-1"></i> لوحة المؤشرات
+                    <i class="fas fa-arrow-right ltr:rotate-180 me-1"></i> لوحة المؤشرات
                 </a>
-                <a href="/Users/Create" class="px-4 py-2 bg-gradient-to-l from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-sm shadow-md hover:shadow-lg transition duration-150">
-                    <i class="fas fa-user-plus ml-1"></i> إضافة مستخدم جديد
+                <a href="/Users/Create" class="px-4 py-2 bg-gradient-to-r from-[#b0841a] to-[#8c6510] text-white font-bold rounded-xl text-sm shadow-md hover:shadow-lg transition duration-150">
+                    <i class="fas fa-user-plus me-1"></i> إضافة مستخدم جديد
                 </a>
             </div>
         </div>
 
         @if (!ModelState.IsValid)
         {
-            <div class="p-4 bg-red-50 border-r-4 border-red-500 rounded-xl text-red-700 text-sm">
+            <div class="p-4 bg-red-50 border-s-4 border-red-500 rounded-xl text-red-700 text-sm">
                 <div asp-validation-summary="All" class="list-none"></div>
             </div>
         }
@@ -62,8 +64,8 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <form method="get" class="w-full md:max-w-md relative">
                 <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="بحث باسم المستخدم، البريد الإلكتروني، أو الدور..." 
-                       class="w-full pr-10 pl-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition" />
-                <button type="submit" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-[#b0841a]">
+                       class="w-full ps-10 pe-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#b0841a] focus:ring-1 focus:ring-[#b0841a] transition" />
+                <button type="submit" class="absolute inset-y-0 start-0 ps-3 flex items-center text-slate-400 hover:text-[#b0841a]">
                     <i class="fas fa-search"></i>
                 </button>
             </form>
@@ -75,15 +77,15 @@
         <!-- Users Table -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-right border-collapse">
+                <table class="w-full min-w-[58rem] text-start border-collapse">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs font-semibold uppercase">
-                            <th class="p-4">المستخدم</th>
-                            <th class="p-4">البريد الإلكتروني</th>
-                            <th class="p-4">الدور</th>
-                            <th class="p-4">القطاعات المصرح بها</th>
+                            <th class="p-4 text-start">المستخدم</th>
+                            <th class="p-4 text-start">البريد الإلكتروني</th>
+                            <th class="p-4 text-start">الدور</th>
+                            <th class="p-4 text-start">القطاعات المصرح بها</th>
                             <th class="p-4 text-center">الحالة</th>
-                            <th class="p-4">آخر دخول</th>
+                            <th class="p-4 text-start">آخر دخول</th>
                             <th class="p-4 text-center">الإجراءات</th>
                         </tr>
                     </thead>
@@ -104,12 +106,12 @@
                                 <tr class="hover:bg-slate-50/50 transition">
                                     <td class="p-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[#b0841a]/20 to-[#8c6510]/10 text-[#b0841a] flex items-center justify-center font-bold text-base">
+                                            <div class="shrink-0 h-10 w-10 rounded-full bg-gradient-to-br from-[#b0841a]/20 to-[#8c6510]/10 text-[#b0841a] flex items-center justify-center font-bold text-base" data-ar="@user.ArabicDisplayName.FirstOrDefault()" data-en="@user.FullName.FirstOrDefault()">
                                                 @(string.IsNullOrEmpty(user.ArabicDisplayName) ? "?" : user.ArabicDisplayName[0].ToString())
                                             </div>
                                             <div>
-                                                <div class="font-bold text-slate-800">@user.ArabicDisplayName</div>
-                                                <div class="text-xs text-slate-400">@user.FullName</div>
+                                                <div class="font-bold text-slate-800" data-ar="@user.ArabicDisplayName" data-en="@user.FullName">@user.ArabicDisplayName</div>
+                                                <div class="text-xs text-slate-400" data-ar="@user.FullName" data-en="@user.ArabicDisplayName">@user.FullName</div>
                                             </div>
                                         </div>
                                     </td>
@@ -117,26 +119,26 @@
                                     <td class="p-4">
                                         @if (user.Role == "SuperAdmin")
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
-                                                <i class="fas fa-crown ml-1 text-2xs"></i> مدير عام
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200">
+                                                <i class="fas fa-crown me-1 text-2xs"></i> مدير عام
                                             </span>
                                         }
                                         else if (user.Role == "Admin")
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
-                                                <i class="fas fa-user-shield ml-1 text-2xs"></i> مسؤول نظام
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                                                <i class="fas fa-user-shield me-1 text-2xs"></i> مسؤول نظام
                                             </span>
                                         }
                                         else if (user.Role == "Manager")
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
-                                                <i class="fas fa-user-tie ml-1 text-2xs"></i> مدير قطاع
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                                                <i class="fas fa-user-tie me-1 text-2xs"></i> مدير قطاع
                                             </span>
                                         }
                                         else
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
-                                                <i class="fas fa-user ml-1 text-2xs"></i> مستخدم قطاع
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200">
+                                                <i class="fas fa-user me-1 text-2xs"></i> مستخدم قطاع
                                             </span>
                                         }
                                     </td>
@@ -164,18 +166,18 @@
                                     <td class="p-4 text-center">
                                         @if (user.IsActive)
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                                                 نشط
                                             </span>
                                         }
                                         else
                                         {
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800">
                                                 معطل
                                             </span>
                                         }
                                     </td>
-                                    <td class="p-4 text-xs text-slate-500 font-mono">
+                                    <td class="p-4 text-xs text-slate-500 font-mono whitespace-nowrap">
                                         @(user.LastLoginAt?.AddHours(3).ToString("yyyy-MM-dd HH:mm") ?? "لم يدخل بعد")
                                     </td>
                                     <td class="p-4 text-center">
@@ -186,8 +188,8 @@
                                             
                                             @if (user.Email != "ceo@rawahil.local" && user.Email != User.Identity?.Name)
                                             {
-                                                <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم؟');" class="inline">
-                                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-red-500 transition cursor-pointer">
+                                                <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" onsubmit="return confirm(RawahelI18n.t('هل أنت متأكد من حذف هذا المستخدم؟'));" class="inline">
+                                                    <button type="submit" title="حذف" class="p-1.5 text-slate-400 hover:text-red-500 transition cursor-pointer">
                                                         <i class="fas fa-trash-alt text-base"></i>
                                                     </button>
                                                 </form>

@@ -5,14 +5,14 @@
     <section class="mb-6" data-aos="fade-up">
         <div class="bg-white rounded-3xl p-6 text-slate-800 border border-[#b0841a]/30 relative overflow-hidden">
             <div class="absolute -right-24 -top-24 w-64 h-64 bg-[#b0841a]/5 rounded-full blur-3xl"></div>
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10 text-start">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10 text-start">
                 <div>
                     <span class="bg-[#b0841a]/10 text-[#b0841a] text-[10px] px-3.5 py-1.5 rounded-full font-bold border border-[#b0841a]/20">التطبيق الكلي لنظام المعايير الجديدة</span>
                     <h2 class="text-lg font-black mt-2 text-slate-800">معايير وزارة الحج والعمرة</h2>
                     <p class="text-slate-500 text-xs leading-relaxed font-semibold mt-1">بوابة المراقبة والتحليل لامتثال الشركة لمعايير نظام وزارة الحج والعمرة للخدمات والعمليات.</p>
                 </div>
                 <button onclick="showView('pilgrim-sector')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-black rounded-xl text-slate-800 flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-arrow-right"></i>
+                    <i class="fa-solid fa-arrow-right ltr:rotate-180"></i>
                     <span>العودة للخدمات</span>
                 </button>
             </div>
@@ -20,11 +20,11 @@
     </section>
 
     <!-- 4 Grouped Categories Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 text-start" data-aos="fade-up">
+    <section class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 mb-8 text-start" data-aos="fade-up">
         
         @* Commented out: these cards have no Excel sheet behind them yet. Delete this line and the closing marker below to show them again.
         <!-- تنوع المعتمرين -->
-        <div onclick="showView('service-mohu-diversity')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-mohu-diversity')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -42,7 +42,7 @@
         </div>
 
         <!-- تجربة المعتمر وجودة الخدمة -->
-        <div onclick="showView('service-mohu-experience')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-mohu-experience')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -60,7 +60,7 @@
         </div>
 
         <!-- الامتثال -->
-        <div onclick="showView('service-mohu-compliance')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-mohu-compliance')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -78,7 +78,7 @@
         </div>
 
         <!-- جودة البيانات -->
-        <div onclick="showView('service-mohu-data')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-mohu-data')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -97,7 +97,7 @@
         *@
 
         <!-- المعتمرون -->
-        <div onclick="showView('service-umrah-pilgrims')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-umrah-pilgrims')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
@@ -115,7 +115,7 @@
         </div>
 
         <!-- الفواتير -->
-        <div onclick="showView('service-umrah-vouchers')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between h-48 group bg-white hover:border-[#b0841a]">
+        <div onclick="showView('service-umrah-vouchers')" class="glass-card p-6 rounded-2xl cursor-pointer flex flex-col justify-between min-h-[12rem] group bg-white hover:border-[#b0841a]">
             <div class="flex justify-between items-start">
                 <div>
                     <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">

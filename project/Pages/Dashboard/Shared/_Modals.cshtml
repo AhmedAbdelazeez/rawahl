@@ -28,13 +28,13 @@
 <div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
     <div id="profileModalOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-xs opacity-0 transition-opacity duration-300" onclick="closeProfileModal()"></div>
     <div id="profileModalBox" class="bg-white w-full max-w-xs rounded-3xl border border-[#b0841a]/40 shadow-2xl overflow-hidden transform scale-90 opacity-0 transition-all duration-300 flex flex-col p-6 z-10 text-center text-slate-800">
-        <button onclick="closeProfileModal()" class="absolute top-4 left-4 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-colors border border-slate-200">
+        <button onclick="closeProfileModal()" class="absolute top-4 end-4 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition-colors border border-slate-200">
             <i class="fa-solid fa-xmark text-xs"></i>
         </button>
-        <div class="w-16 h-16 rounded-full border-2 border-[#b0841a] bg-[#faf9f6] flex items-center justify-center text-[#b0841a] font-black text-lg mx-auto shadow-sm mb-3">
+        <div class="w-16 h-16 rounded-full border-2 border-[#b0841a] bg-[#faf9f6] flex items-center justify-center text-[#b0841a] font-black text-lg mx-auto shadow-sm mb-3" data-ar="@Model.UserArabicDisplayName.FirstOrDefault()" data-en="@Model.UserFullName.FirstOrDefault()">
             @(string.IsNullOrEmpty(Model.UserArabicDisplayName) ? "?" : Model.UserArabicDisplayName[0].ToString())
         </div>
-        <h4 class="text-sm font-black text-slate-900 text-center mb-1">@Model.UserArabicDisplayName</h4>
+        <h4 class="text-sm font-black text-slate-900 text-center mb-1" data-ar="@Model.UserArabicDisplayName" data-en="@Model.UserFullName">@Model.UserArabicDisplayName</h4>
         <span class="text-[9px] bg-[#b0841a]/10 border border-[#b0841a]/20 text-[#b0841a] px-3 py-0.5 rounded-full font-black mx-auto inline-block mb-4" data-i18n="@(User.IsInRole("SuperAdmin") ? "role-superadmin" : User.IsInRole("Admin") ? "role-admin" : User.IsInRole("Manager") ? "role-manager" : "role-user")">@(User.IsInRole("SuperAdmin") ? "مدير عام" : User.IsInRole("Admin") ? "مسؤول نظام" : User.IsInRole("Manager") ? "مدير إدارة" : "مستخدم إدارة")</span>
         <div class="border-t border-slate-100 pt-4 space-y-2.5 text-[10px] text-slate-600 font-bold text-start">
             <div class="flex justify-between">

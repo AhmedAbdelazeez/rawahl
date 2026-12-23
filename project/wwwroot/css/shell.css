@@ -1,0 +1,65 @@
+/* Shared by every page: fonts per language, readable minimum sizes, and the side menu, which is a
+   column on wide screens and slides over the page on phones, tablets and small laptops. */
+
+:root { --font-ar: 'Tajawal', sans-serif; --font-en: 'Outfit', 'Tajawal', sans-serif; }
+
+html body, html body :is(button, input, select, textarea, span, h1, h2, h3, h4, h5, h6, p, div, a, td, th, label) { font-family: var(--font-ar); }
+/* Outfit has no Arabic letters: names left in Arabic fall back to Tajawal, not to a system font. */
+html[dir="ltr"] body, html[dir="ltr"] body :is(button, input, select, textarea, span, h1, h2, h3, h4, h5, h6, p, div, a, td, th, label) { font-family: var(--font-en); }
+
+/* The markup uses 8-11px text in many places, which is too small to read on any screen. */
+html .text-\[8px\], html .text-\[9px\] { font-size: 0.6875rem; line-height: 1.4; }
+html .text-\[10px\], html .text-2xs { font-size: 0.75rem; line-height: 1.45; }
+html .text-\[11px\] { font-size: 0.8125rem; line-height: 1.4; }
+
+/* Letter spacing breaks the joins between Arabic letters. */
+html[dir="rtl"] :is(.tracking-wide, .tracking-wider, .tracking-tight, .sidebar-header) { letter-spacing: normal !important; }
+
+main { min-width: 0; }
+img, canvas { max-width: 100%; }
+
+/* ---------- side menu ---------- */
+.menu-button, .sidebar-close { display: none; }
+.sidebar-backdrop { display: none; }
+
+@media (min-width: 1280px) {
+    .app-sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+}
+
+@media (max-width: 1279px) {
+    .menu-button, .sidebar-close { display: inline-flex; }
+    .sidebar-close { z-index: 1; }
+    .app-sidebar {
+        padding-top: 3.5rem !important;
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 60;
+        width: min(18rem, 85vw);
+        overflow-y: auto;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease, visibility 0.25s;
+    }
+    html[dir="rtl"] .app-sidebar { transform: translateX(100%); }
+    html body.sidebar-open .app-sidebar { transform: none; visibility: visible; }
+    body.sidebar-open { overflow: hidden; }
+    body.sidebar-open .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(15, 23, 42, 0.55); }
+}
+
+/* ---------- page header ---------- */
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.page-actions > a, .page-actions > button, .page-actions form button { white-space: nowrap; min-height: 2.5rem; }
+
+@media (max-width: 639px) {
+    /* Icons only: every one of these has a title. */
+    .page-actions .action-label { display: none; }
+    .page-actions > a, .page-actions > button, .page-actions form button { padding-inline: 0.8rem; }
+}
+
+@media (max-width: 1599px) { .page-actions .demo-label { display: none; } }
+html { background-color: #faf9f6; }
+
+/* The fixed-width font has no Arabic letters, so month names came out as typewriter text. */
+html[dir="rtl"] body .font-mono { font-family: var(--font-ar); }
+td > span.rounded-lg, td > span.rounded-full, td > span.rounded-md { white-space: nowrap; }

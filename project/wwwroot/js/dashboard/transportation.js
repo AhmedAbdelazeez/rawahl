@@ -16,7 +16,7 @@ function initComplianceCharts() {
     }
 
     const isEn = document.documentElement.lang === 'en';
-    const fontName = isEn ? 'Outfit' : 'Tajawal';
+    const fontName = RawahelI18n.chartFont();
 
     // 1. اتجاه الامتثال الشهري
     const ctx1 = document.getElementById('complianceTrendChart');
@@ -57,7 +57,7 @@ function initComplianceCharts() {
         complianceDistributionChartInstance = new Chart(ctx2.getContext('2d'), {
             type: 'doughnut',
             data: {
-                labels: isEn ? ['Excellent 🟢', 'Good 🟡', 'Poor 🔴'] : ['ممتاز 🟢', 'جيد 🟡', 'ضعيف 🔴'],
+                labels: isEn ? ['Excellent 🟢', 'Good 🟡', 'Weak 🔴'] : ['ممتاز 🟢', 'جيد 🟡', 'ضعيف 🔴'],
                 datasets: [{
                     data: [7, 2, 1],
                     backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
@@ -81,7 +81,7 @@ function initComplianceCharts() {
 function initShuttleCharts() {
     if (typeof Chart === 'undefined') return;
     const isEn = document.documentElement.lang === 'en';
-    const fontName = isEn ? 'Outfit' : 'Tajawal';
+    const fontName = RawahelI18n.chartFont();
 
     // 1. أداء الرحلات اليومية
     const ctx1 = document.getElementById('shuttlePerformanceChart');
@@ -146,7 +146,7 @@ function initShuttleCharts() {
 function initMakkahTourCharts() {
     if (typeof Chart === 'undefined') return;
     const isEn = document.documentElement.lang === 'en';
-    const fontName = isEn ? 'Outfit' : 'Tajawal';
+    const fontName = RawahelI18n.chartFont();
 
     // 1. الإيرادات الشهرية
     const ctx1 = document.getElementById('makkahTourRevenueChart');
@@ -157,7 +157,7 @@ function initMakkahTourCharts() {
             data: {
                 labels: isEn ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
                 datasets: [{
-                    label: isEn ? 'Revenue (M SAR)' : 'الإيرادات (مليون ر.س)',
+                    label: isEn ? 'Revenue (SAR million)' : 'الإيرادات (مليون ر.س)',
                     data: [2.1, 2.5, 2.8, 3.2, 3.5, 3.6],
                     borderColor: '#b0841a',
                     backgroundColor: 'rgba(176, 132, 26, 0.1)',

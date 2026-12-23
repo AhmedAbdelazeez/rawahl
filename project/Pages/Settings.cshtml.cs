@@ -16,11 +16,13 @@ namespace project.Pages
         }
 
         public string UserArabicDisplayName { get; set; } = string.Empty;
+        public string UserFullName { get; set; } = string.Empty;
         public bool IsSuperAdmin { get; set; }
 
         public async Task OnGetAsync()
         {
             UserArabicDisplayName = await _currentUserService.GetArabicDisplayNameAsync();
+            UserFullName = await _currentUserService.GetFullNameAsync();
             IsSuperAdmin = await _currentUserService.IsSuperAdminAsync();
         }
     }

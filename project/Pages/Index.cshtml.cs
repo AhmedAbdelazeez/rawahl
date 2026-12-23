@@ -20,6 +20,7 @@ namespace project.Pages
         }
 
         public string UserArabicDisplayName { get; set; } = string.Empty;
+        public string UserFullName { get; set; } = string.Empty;
         public bool IsSuperAdmin { get; set; }
         public IList<string> AllowedDepartmentCodes { get; set; } = new List<string>();
 
@@ -259,6 +260,7 @@ namespace project.Pages
         public async Task OnGetAsync()
         {
             UserArabicDisplayName = await _currentUserService.GetArabicDisplayNameAsync();
+            UserFullName = await _currentUserService.GetFullNameAsync();
             var isSuper = await _currentUserService.IsSuperAdminAsync();
             var isAdmin = await _currentUserService.IsAdminAsync();
             IsSuperAdmin = isSuper || isAdmin;
